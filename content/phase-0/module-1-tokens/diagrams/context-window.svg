@@ -1,0 +1,45 @@
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Anatomy of the context window">
+  <style>
+    .box { rx: 8; stroke-width: 1.5; }
+    .lbl { font-size: 15px; fill: #d7dae3; }
+    .sub { font-size: 12px; fill: #8b91a3; }
+    .title { font-size: 17px; font-weight: 600; fill: #f4f5f9; }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+    }
+  </style>
+
+  <text x="20" y="30" class="title">One request = one context window (everything shares it)</text>
+
+  <!-- window frame -->
+  <rect x="20" y="55" width="720" height="120" fill="none" stroke="#8b91a3" stroke-dasharray="6 4" rx="12"/>
+  <text x="30" y="200" class="sub">← total size limited by the model's context window (e.g. 200k–1M tokens) →</text>
+
+  <!-- segments -->
+  <rect x="30"  y="70" width="120" height="90" class="box" fill="#4f9cff33" stroke="#4f9cff"/>
+  <text x="42"  y="110" class="lbl">System</text>
+  <text x="42"  y="130" class="lbl">prompt</text>
+
+  <rect x="158" y="70" width="120" height="90" class="box" fill="#4f9cff26" stroke="#4f9cff"/>
+  <text x="170" y="110" class="lbl">Tool</text>
+  <text x="170" y="130" class="lbl">definitions</text>
+
+  <rect x="286" y="70" width="200" height="90" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="298" y="110" class="lbl">Conversation history</text>
+  <text x="298" y="130" class="sub">(you resend it every turn)</text>
+
+  <rect x="494" y="70" width="130" height="90" class="box" fill="#4f9cff12" stroke="#4f9cff"/>
+  <text x="506" y="110" class="lbl">Documents /</text>
+  <text x="506" y="130" class="lbl">tool results</text>
+
+  <rect x="632" y="70" width="98" height="90" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="644" y="110" class="lbl">Output</text>
+  <text x="644" y="130" class="sub">(generated)</text>
+
+  <!-- annotations -->
+  <text x="20" y="240" class="lbl">• Attention is strongest at the start and end — facts “in the middle” are recalled less reliably.</text>
+  <text x="20" y="265" class="lbl">• Input tokens are billed on every request; the stable prefix (system prompt, tools) is what caching saves.</text>
+  <text x="20" y="290" class="lbl">• Output has its own separate cap (max output tokens) and is generated one token at a time.</text>
+</svg>

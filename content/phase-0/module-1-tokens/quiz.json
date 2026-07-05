@@ -1,0 +1,133 @@
+{
+  "slug": "p0-m1-quiz",
+  "questions": [
+    {
+      "slug": "p0-m1-q1",
+      "type": "single",
+      "prompt": "What does a large language model actually process as input?",
+      "options": [
+        "Unicode characters, one at a time",
+        "Whole words from a dictionary",
+        "Integer token IDs produced by a tokenizer",
+        "Raw image-like renderings of the text"
+      ],
+      "correct": [2],
+      "explanation": "The tokenizer maps text to integer IDs from a fixed vocabulary; the model only ever sees (and predicts) these token IDs.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m1-q2",
+      "type": "single",
+      "prompt": "Roughly how many tokens is a 2,000-word English document?",
+      "options": [
+        "~500 tokens",
+        "~2,700 tokens",
+        "~8,000 tokens",
+        "~20,000 tokens"
+      ],
+      "correct": [1],
+      "explanation": "English prose runs ~0.75 words per token, so 2,000 words ≈ 2,600–2,700 tokens.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m1-q3",
+      "type": "multi",
+      "prompt": "Which of the following consume space in the context window? (Select all that apply.)",
+      "options": [
+        "The system prompt",
+        "Tool/function definitions",
+        "Earlier turns of the conversation you resend",
+        "The response the model is currently generating"
+      ],
+      "correct": [0, 1, 2, 3],
+      "explanation": "Everything shares the one window: system prompt, tools, history, documents, and the output being generated.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m1-q4",
+      "type": "single",
+      "prompt": "Why should you use the provider's token-counting API instead of a library like tiktoken for a non-OpenAI model?",
+      "options": [
+        "Third-party libraries are too slow for production",
+        "Tokenizers differ per provider and even per model generation, so other tokenizers miscount",
+        "Provider APIs count characters, which is more accurate",
+        "tiktoken only works on Linux"
+      ],
+      "correct": [1],
+      "explanation": "A token is tokenizer-specific. Counting with the wrong tokenizer can be off by 15–20%+, enough to overflow windows or blow budgets.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m1-q5",
+      "type": "single",
+      "prompt": "A chat API is 'stateless'. What does that mean for your application?",
+      "options": [
+        "The provider stores the conversation for you for 30 days",
+        "You must resend the full conversation history with every request",
+        "The model forgets its system prompt after 10 turns",
+        "Each response is non-deterministic"
+      ],
+      "correct": [1],
+      "explanation": "The model retains nothing between requests. Your app stores the history and resends it — which is why long conversations get expensive.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m1-q6",
+      "type": "single",
+      "prompt": "What is the 'lost in the middle' effect?",
+      "options": [
+        "Tokens in the middle of a word are dropped by the tokenizer",
+        "Models recall facts placed mid-context less reliably than facts near the start or end",
+        "Streaming responses pause halfway through generation",
+        "The middle tier of models is priced inefficiently"
+      ],
+      "correct": [1],
+      "explanation": "Attention favors the beginning and end of the context; facts buried in the middle of a very long prompt are retrieved less reliably.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m1-q7",
+      "type": "multi",
+      "prompt": "Which statements about pricing are true? (Select all that apply.)",
+      "options": [
+        "Output tokens typically cost 3–5× more than input tokens",
+        "Cached input is usually ~10× cheaper than fresh input",
+        "Batch/async processing is usually more expensive than realtime",
+        "Capping output length is a legitimate cost optimization"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Batch APIs are typically ~50% cheaper, not more expensive. The other three are core cost facts.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m1-q8",
+      "type": "single",
+      "prompt": "Your team sends 1,000 requests/day, each with 2,000 input tokens and 400 output tokens, on a model priced $3/Mtok input and $15/Mtok output. Daily cost?",
+      "options": [
+        "$1.20",
+        "$6.00",
+        "$12.00",
+        "$60.00"
+      ],
+      "correct": [2],
+      "explanation": "Input: 2.0 Mtok × $3 = $6. Output: 0.4 Mtok × $15 = $6. Total $12/day.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m1-q9",
+      "type": "freetext",
+      "prompt": "Explain in 2–4 sentences why the total time to receive a long LLM response is dominated by output length rather than input length.",
+      "modelAnswer": "Input tokens are processed in parallel during prefill, which is comparatively fast even for large prompts. Output tokens are generated sequentially, one forward pass per token, typically tens of tokens per second. Therefore a long answer takes time proportional to its length, while even a big input mostly affects only time-to-first-token.",
+      "explanation": "Prefill is parallel; generation is sequential (one token per pass), so output length dominates wall-clock time.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m1-q10",
+      "type": "freetext",
+      "prompt": "A product manager wants to include the user's entire 200-page manual in every support-bot request 'because the model has a 1M window'. Give two distinct engineering reasons to push back, in 2–5 sentences.",
+      "modelAnswer": "First, cost and latency: hundreds of thousands of input tokens are billed on every single request and add prefill delay, so the feature becomes expensive and slow at scale. Second, answer quality: retrieval degrades over very long contexts (lost in the middle) and irrelevant sections dilute attention, so responses can get worse, not better. Better: retrieve only the relevant sections per query (RAG) and/or cache the static prefix.",
+      "explanation": "Expected: (1) cost/latency of resending huge inputs, (2) attention-quality degradation — with retrieval or caching as the alternative.",
+      "difficulty": 3
+    }
+  ]
+}

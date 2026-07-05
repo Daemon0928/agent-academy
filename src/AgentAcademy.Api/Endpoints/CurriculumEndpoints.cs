@@ -1,0 +1,58 @@
+using AgentAcademy.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace AgentAcademy.Api.Endpoints;
+
+public static class CurriculumEndpoints
+{
+    public static void MapCurriculum(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/curriculum", async (HttpContext ctx, AppDbContext db) =>
+        {
+            var profileId = await ProfileHttp.GetOrCreateProfileAsync(ctx, db);
+            var completed = await db.LessonProgress
+                .Where(p => p.ProfileId == profileId)
+                .Select(p => p.LessonSlug)
+                .ToHashSetAsync();
+
+            var phases = await db.Phases
+                .OrderBy(p => p.Order)
+                .Include(p => p.Modules.OrderBy(m => m.Order))
+                .ThenInclude(m => m.Lessons.OrderBy(l => l.Order))
+                .Include(p => p.Modules)
+                .ThenInclude(m => m.Quiz)
+                .AsSplitQuery()
+                .ToListAsync();
+
+            var result = phases.Select(p =>
+            {
+                var lessonSlugs = p.Modules.SelectMany(m => m.Lessons).Select(l => l.Slug).ToList();
+                var done = lessonSlugs.Count(completed.Contains);
+                return new
+                {
+                    p.Slug,
+                    p.Title,
+                    p.Description,
+                    LessonCount = lessonSlugs.Count,
+                    CompletedCount = done,
+                    Modules = p.Modules.Select(m => new
+                    {
+                        m.Slug,
+                        m.Title,
+                        m.Description,
+                        QuizSlug = m.Quiz?.Slug,
+                        Lessons = m.Lessons.Select(l => new
+                        {
+                            l.Slug,
+                            l.Title,
+                            l.Minutes,
+                            Completed = completed.Contains(l.Slug),
+                        }),
+                    }),
+                };
+            });
+
+            return Results.Ok(result);
+        });
+    }
+}

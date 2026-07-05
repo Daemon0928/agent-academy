@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AgentAcademy.Tests;
 
+/// <summary>
+/// Integration tests running against the real /content directory,
+/// so they also validate that all committed content parses.
+/// </summary>
 public class ApiSmokeTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _factory;
@@ -24,19 +28,62 @@ public class ApiSmokeTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Curriculum_returns_seeded_phase_with_lessons()
+    public async Task Curriculum_contains_phase0_with_lessons()
     {
         var client = _factory.CreateClient();
         var phases = await client.GetFromJsonAsync<List<PhaseDto>>("/api/curriculum");
 
         Assert.NotNull(phases);
-        var phase = Assert.Single(phases);
-        Assert.Equal("phase-0", phase.Slug);
-        var module = Assert.Single(phase.Modules);
-        Assert.Equal(2, module.Lessons.Count);
+        var phase0 = Assert.Single(phases, p => p.Slug == "phase-0");
+        var module = Assert.Single(phase0.Modules, m => m.Slug == "p0-m1-tokens");
+        Assert.True(module.Lessons.Count >= 3);
+        Assert.Equal("p0-m1-quiz", module.QuizSlug);
     }
 
-    private sealed record PhaseDto(string Slug, string Title, string Description, List<ModuleDto> Modules);
-    private sealed record ModuleDto(string Slug, string Title, List<LessonDto> Lessons);
-    private sealed record LessonDto(string Slug, string Title, int Minutes);
+    [Fact]
+    public async Task Lesson_detail_has_body_objectives_and_navigation()
+    {
+        var client = _factory.CreateClient();
+        var lesson = await client.GetFromJsonAsync<LessonDto>("/api/lessons/p0-m1-l2");
+
+        Assert.NotNull(lesson);
+        Assert.Contains("context window", lesson.MarkdownBody, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(lesson.Objectives);
+        Assert.Equal("p0-m1-l1", lesson.Prev?.Slug);
+        Assert.Equal("p0-m1-l3", lesson.Next?.Slug);
+    }
+
+    [Fact]
+    public async Task Completing_a_lesson_persists_for_the_profile_cookie()
+    {
+        var client = _factory.CreateClient(); // cookie container is per-client
+
+        var before = await client.GetFromJsonAsync<LessonDto>("/api/lessons/p0-m1-l1");
+        Assert.False(before!.Completed);
+
+        var post = await client.PostAsync("/api/lessons/p0-m1-l1/complete", null);
+        Assert.Equal(HttpStatusCode.OK, post.StatusCode);
+
+        var after = await client.GetFromJsonAsync<LessonDto>("/api/lessons/p0-m1-l1");
+        Assert.True(after!.Completed);
+
+        var phases = await client.GetFromJsonAsync<List<PhaseDto>>("/api/curriculum");
+        Assert.Equal(1, phases!.Single(p => p.Slug == "phase-0").CompletedCount);
+    }
+
+    [Fact]
+    public async Task Unknown_lesson_returns_404()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/api/lessons/does-not-exist");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private sealed record PhaseDto(string Slug, string Title, int LessonCount, int CompletedCount, List<ModuleDto> Modules);
+    private sealed record ModuleDto(string Slug, string Title, string? QuizSlug, List<LessonSummaryDto> Lessons);
+    private sealed record LessonSummaryDto(string Slug, string Title, int Minutes, bool Completed);
+    private sealed record LessonRefDto(string Slug, string Title);
+    private sealed record LessonDto(
+        string Slug, string Title, int Minutes, List<string> Objectives, string MarkdownBody,
+        LessonRefDto? Prev, LessonRefDto? Next, bool Completed);
 }

@@ -1,0 +1,4 @@
+slug: phase-0
+title: "Phase 0 — LLM Fundamentals"
+description: "Tokens, context windows, structured outputs, caching and cost — the ground every agentic system stands on."
+order: 0
