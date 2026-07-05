@@ -1,6 +1,7 @@
 import { Route, Routes, Link } from 'react-router'
 import Dashboard from './pages/Dashboard'
 import LessonPage from './pages/LessonPage'
+import QuizPage from './pages/QuizPage'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/lessons/:slug" element={<LessonPage />} />
+          <Route path="/quiz/:moduleSlug" element={<QuizPage />} />
         </Routes>
       </main>
     </div>

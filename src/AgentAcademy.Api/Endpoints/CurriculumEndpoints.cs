@@ -15,6 +15,13 @@ public static class CurriculumEndpoints
                 .Select(p => p.LessonSlug)
                 .ToHashSetAsync();
 
+            // Best score per quiz for this profile (finished attempts only)
+            var bestScores = await db.QuizAttempts
+                .Where(a => a.ProfileId == profileId && a.Score != null)
+                .GroupBy(a => a.QuizSlug)
+                .Select(g => new { QuizSlug = g.Key, Best = g.Max(a => a.Score) })
+                .ToDictionaryAsync(x => x.QuizSlug, x => x.Best);
+
             var phases = await db.Phases
                 .OrderBy(p => p.Order)
                 .Include(p => p.Modules.OrderBy(m => m.Order))
@@ -41,6 +48,7 @@ public static class CurriculumEndpoints
                         m.Title,
                         m.Description,
                         QuizSlug = m.Quiz?.Slug,
+                        BestScore = m.Quiz != null && bestScores.TryGetValue(m.Quiz.Slug, out var s) ? s : null,
                         Lessons = m.Lessons.Select(l => new
                         {
                             l.Slug,

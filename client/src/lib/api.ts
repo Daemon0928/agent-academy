@@ -10,6 +10,7 @@ export interface ModuleSummary {
   title: string
   description: string
   quizSlug: string | null
+  bestScore: number | null
   lessons: LessonSummary[]
 }
 
@@ -46,9 +47,54 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
+export type QuestionType = 'single' | 'multi' | 'freetext'
+
+export interface QuizQuestion {
+  slug: string
+  type: QuestionType
+  prompt: string
+  options: string[]
+  difficulty: number
+}
+
+export interface QuizDetail {
+  slug: string
+  module: { slug: string; title: string }
+  questions: QuizQuestion[]
+}
+
+export interface AnswerFeedback {
+  graded: boolean
+  correct: boolean | null
+  feedback: string | null
+  explanation: string
+  correctOptions: number[] | null
+  modelAnswer: string | null
+}
+
+export interface QuizResult {
+  score: number
+  total: number
+  graded: number
+  correctCount: number
+}
+
+function post<T>(url: string, body?: unknown): Promise<T> {
+  return request<T>(url, {
+    method: 'POST',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
 export const api = {
   curriculum: () => request<PhaseSummary[]>('/api/curriculum'),
   lesson: (slug: string) => request<LessonDetail>(`/api/lessons/${slug}`),
   completeLesson: (slug: string) =>
-    request<{ slug: string; completed: boolean }>(`/api/lessons/${slug}/complete`, { method: 'POST' }),
+    post<{ slug: string; completed: boolean }>(`/api/lessons/${slug}/complete`),
+  quiz: (moduleSlug: string) => request<QuizDetail>(`/api/modules/${moduleSlug}/quiz`),
+  startAttempt: (quizSlug: string) => post<{ attemptId: number }>(`/api/quiz/${quizSlug}/attempts`),
+  answer: (attemptId: number, questionSlug: string, payload: { selected?: number[]; text?: string }) =>
+    post<AnswerFeedback>(`/api/quiz/attempts/${attemptId}/answers`, { questionSlug, ...payload }),
+  finishAttempt: (attemptId: number) => post<QuizResult>(`/api/quiz/attempts/${attemptId}/finish`),
 }

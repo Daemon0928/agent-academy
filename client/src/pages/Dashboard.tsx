@@ -31,7 +31,14 @@ export default function Dashboard() {
               <p className="muted">{phase.description}</p>
               {phase.modules.map((mod) => (
                 <div key={mod.slug} className="module">
-                  <h3>{mod.title}</h3>
+                  <h3>
+                    {mod.title}
+                    {mod.quizSlug && (
+                      <Link to={`/quiz/${mod.slug}`} className="quiz-link">
+                        {mod.bestScore !== null ? `Quiz · best ${mod.bestScore}%` : 'Take quiz'}
+                      </Link>
+                    )}
+                  </h3>
                   <ul className="lesson-list">
                     {mod.lessons.map((lesson) => (
                       <li key={lesson.slug} className={lesson.completed ? 'done' : ''}>
