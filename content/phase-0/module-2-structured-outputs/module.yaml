@@ -1,0 +1,4 @@
+slug: p0-m2-structured
+title: "Structured outputs, caching and cost control"
+description: "Getting machine-readable answers you can trust, making repeated context nearly free with prompt caching, and the levers that actually cut your bill."
+order: 2

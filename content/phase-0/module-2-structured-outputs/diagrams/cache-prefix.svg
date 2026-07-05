@@ -1,0 +1,50 @@
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Prompt caching matches exact prefixes">
+  <style>
+    .box { rx: 8; stroke-width: 1.5; }
+    .lbl { font-size: 14px; fill: #d7dae3; }
+    .sub { font-size: 12px; fill: #8b91a3; }
+    .title { font-size: 17px; font-weight: 600; fill: #f4f5f9; }
+    .hit { font-size: 13px; font-weight: 600; fill: #7bd88f; }
+    .miss { font-size: 13px; font-weight: 600; fill: #ff6b6b; }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+      .hit { fill: #2e9e4f; }
+      .miss { fill: #d43c3c; }
+    }
+  </style>
+
+  <text x="20" y="30" class="title">The cache matches from the first token — and stops at the first difference</text>
+
+  <!-- Request 1 -->
+  <text x="20" y="70" class="sub">Request 1 (writes the cache)</text>
+  <rect x="20"  y="80" width="150" height="52" class="box" fill="#4f9cff33" stroke="#4f9cff"/>
+  <text x="32"  y="111" class="lbl">System prompt</text>
+  <rect x="178" y="80" width="130" height="52" class="box" fill="#4f9cff26" stroke="#4f9cff"/>
+  <text x="190" y="111" class="lbl">Tools</text>
+  <rect x="316" y="80" width="200" height="52" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="328" y="111" class="lbl">Big document</text>
+  <rect x="524" y="80" width="150" height="52" class="box" fill="#8b91a322" stroke="#8b91a3"/>
+  <text x="536" y="111" class="lbl">Question A</text>
+
+  <!-- Request 2: hit -->
+  <text x="20" y="175" class="sub">Request 2 — same prefix, new question</text>
+  <rect x="20"  y="185" width="150" height="52" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="32"  y="216" class="lbl">System prompt</text>
+  <rect x="178" y="185" width="130" height="52" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="190" y="216" class="lbl">Tools</text>
+  <rect x="316" y="185" width="200" height="52" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="328" y="216" class="lbl">Big document</text>
+  <rect x="524" y="185" width="150" height="52" class="box" fill="#8b91a322" stroke="#8b91a3"/>
+  <text x="536" y="216" class="lbl">Question B</text>
+  <text x="20" y="258" class="hit">✓ cache hit (~10% price)</text>
+  <text x="524" y="258" class="miss">full price</text>
+
+  <!-- Request 3: busted -->
+  <text x="20" y="292" class="sub">Request 3 — one edit at the front busts everything after it</text>
+  <rect x="20"  y="300" width="150" height="26" class="box" fill="#ff6b6b22" stroke="#ff6b6b"/>
+  <text x="32"  y="318" class="sub">"14:32:07" added</text>
+  <rect x="178" y="300" width="496" height="26" class="box" fill="#ff6b6b12" stroke="#ff6b6b" stroke-dasharray="5 3"/>
+  <text x="190" y="318" class="miss">everything recomputed at full price — even though it's identical</text>
+</svg>

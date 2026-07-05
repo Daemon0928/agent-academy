@@ -1,0 +1,133 @@
+{
+  "slug": "p0-m2-quiz",
+  "questions": [
+    {
+      "slug": "p0-m2-q1",
+      "type": "single",
+      "prompt": "What does native structured output (schema-constrained decoding) guarantee?",
+      "options": [
+        "The answer is factually correct",
+        "The output cannot violate the JSON Schema, because invalid tokens are never sampled",
+        "The model will refuse questions outside the schema's topic",
+        "The response will be shorter and cheaper"
+      ],
+      "correct": [1],
+      "explanation": "Constrained decoding makes malformed output impossible at the token level. It guarantees syntax and shape — semantic correctness is still your job to validate.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m2-q2",
+      "type": "multi",
+      "prompt": "Which are realistic failure modes of just prompting 'respond with JSON only'? (Select all that apply.)",
+      "options": [
+        "The JSON is wrapped in markdown code fences",
+        "A key is renamed or an enum value is invented",
+        "The output is cut off mid-object by the max_tokens limit",
+        "The provider rejects the request as invalid"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Fences, schema drift, and truncation are the classic three. The provider happily accepts the request — the failure happens later, in your parser.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m2-q3",
+      "type": "single",
+      "prompt": "Why does placing a 'reasoning' field BEFORE the 'verdict' field in an output schema tend to improve accuracy?",
+      "options": [
+        "JSON parsers read fields in alphabetical order",
+        "Models generate tokens sequentially, so reasoning first lets the model 'think' before committing to the verdict",
+        "It reduces the total number of output tokens",
+        "Providers cache reasoning fields at a discount"
+      ],
+      "correct": [1],
+      "explanation": "Generation is strictly left-to-right. A verdict-first schema forces the model to commit before working anything out — schema field order is prompt engineering.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m2-q4",
+      "type": "single",
+      "prompt": "Prompt caching gives a discount when…",
+      "options": [
+        "any part of the new request appeared anywhere in a recent request",
+        "the new request starts with exactly the same token sequence as a cached one",
+        "the requests are semantically similar, even with different wording",
+        "you resend a request within the same TCP connection"
+      ],
+      "correct": [1],
+      "explanation": "Caching is an exact prefix match over tokens. It stops at the first differing token; similarity and content elsewhere in the prompt don't matter.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m2-q5",
+      "type": "single",
+      "prompt": "A team puts 'Current time: 14:32:07' as the first line of their system prompt. What happens to their cache hit rate?",
+      "options": [
+        "Nothing — timestamps are ignored by the cache",
+        "Only the timestamp line is recomputed",
+        "It drops to zero: the changing first line invalidates the entire prompt after it",
+        "The cache TTL is extended"
+      ],
+      "correct": [2],
+      "explanation": "The prefix differs from token one onward, so every request recomputes everything at full price. Move volatile data to the end of the prompt.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m2-q6",
+      "type": "multi",
+      "prompt": "Which practices are cache-friendly? (Select all that apply.)",
+      "options": [
+        "Appending new messages at the end of the conversation",
+        "Keeping tool definitions in a stable order",
+        "Trimming the oldest messages from the start of the history",
+        "Putting the volatile date line in the latest user message instead of the system prompt"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Appending preserves the prefix; stable tools preserve it; volatile data at the end only costs the final segment. Trimming from the top changes the prefix and busts the whole cache.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m2-q7",
+      "type": "single",
+      "prompt": "Roughly how do cache economics work on Anthropic-style explicit caching?",
+      "options": [
+        "Writes are free, reads cost double",
+        "Writes cost ~25% extra once; reads cost ~10% of normal input price",
+        "Both writes and reads are billed at full price, but latency improves",
+        "Caching is free but limited to 1,000 tokens"
+      ],
+      "correct": [1],
+      "explanation": "You pay a one-time write premium, then each subsequent hit reads at ~90% off — so caching pays for itself from the second request within the TTL.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m2-q8",
+      "type": "single",
+      "prompt": "Which workload is the BEST fit for a batch API?",
+      "options": [
+        "The AI tutor chat in a learning app",
+        "Autocomplete suggestions in an editor",
+        "Nightly re-classification of 40,000 archived support tickets",
+        "A voice assistant answering spoken questions"
+      ],
+      "correct": [2],
+      "explanation": "Batch APIs trade latency (results within hours) for ~50% off. Anything with a human waiting is a bad fit; overnight bulk jobs are the ideal one.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m2-q9",
+      "type": "freetext",
+      "prompt": "Your team's LLM feature parses the model's JSON reply with a strict deserializer, and about 2% of production requests crash on parsing. Name two different techniques (not 'retry') that would eliminate or drastically reduce these failures, and say briefly how each works.",
+      "modelAnswer": "Use native structured outputs / schema-constrained decoding, where the provider constrains generation so only schema-valid tokens can be produced — malformed JSON becomes impossible. Alternatively (or additionally), use tool-call extraction, defining the desired schema as a tool's parameters so the provider validates the arguments. A defensive fallback is tolerant parsing: slicing from the first '{' to the last '}' to strip markdown fences and prose before deserializing.",
+      "explanation": "Constrained decoding removes the failure class entirely; tool-call extraction gets provider-side validation; tolerant parsing handles fences/prose wrappers. Any two, clearly explained, is a full answer.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m2-q10",
+      "type": "freetext",
+      "prompt": "Explain why a per-user daily budget alone is NOT sufficient cost protection for a public LLM-powered demo, and what you would add.",
+      "modelAnswer": "Per-user budgets cap each individual, but nothing caps the number of users: 10,000 new visitors each spending their full daily allowance still produces a huge bill (and anonymous 'users' can be minted freely, e.g. by clearing cookies). You need a global daily spend cap or kill switch on top, plus per-request limits (max input size, max_tokens) to bound the worst single call.",
+      "explanation": "The key insight is that per-user limits don't bound aggregate spend — a global cap and per-request ceilings close the gap.",
+      "difficulty": 3
+    }
+  ]
+}

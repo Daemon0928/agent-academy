@@ -1,0 +1,133 @@
+{
+  "slug": "p0-m3-quiz",
+  "questions": [
+    {
+      "slug": "p0-m3-q1",
+      "type": "single",
+      "prompt": "What does the model output on each forward pass, before sampling?",
+      "options": [
+        "A single token chosen greedily",
+        "A probability distribution over the entire token vocabulary",
+        "A ranked list of the top 5 words",
+        "A complete sentence"
+      ],
+      "correct": [1],
+      "explanation": "The network produces probabilities for every vocabulary token; sampling (temperature, top-p) is the separate step that picks one.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m3-q2",
+      "type": "single",
+      "prompt": "Which temperature range is the right default for tool-calling and structured extraction in an agent?",
+      "options": [
+        "0 – 0.3, to concentrate probability on the most likely (correct) choice",
+        "Exactly 1.0, to match training conditions",
+        "1.5 – 2.0, to let the agent explore",
+        "Temperature has no effect on tool calls"
+      ],
+      "correct": [0],
+      "explanation": "Agentic decisions want reliability, not variety — low temperature sharpens the distribution toward the model's best guess.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m3-q3",
+      "type": "single",
+      "prompt": "Why can temperature 0 still produce different outputs for the same input?",
+      "options": [
+        "The provider adds random noise for privacy",
+        "Batched GPU floating-point arithmetic isn't perfectly deterministic, and near-ties can break either way — then diverge token by token",
+        "Temperature 0 is silently converted to 0.7",
+        "The tokenizer randomizes rare words"
+      ],
+      "correct": [1],
+      "explanation": "Non-deterministic float accumulation order can flip near-equal top tokens; one early difference cascades. Never build correctness on byte-identical LLM output.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m3-q4",
+      "type": "multi",
+      "prompt": "Which tasks genuinely tend to benefit from extended thinking? (Select all that apply.)",
+      "options": [
+        "Multi-step debugging of a subtle race condition",
+        "Sentiment classification of tweets",
+        "Planning a multi-file refactor",
+        "Converting a date format"
+      ],
+      "correct": [0, 2],
+      "explanation": "Thinking pays off on hard multi-step reasoning where backtracking helps. Trivial tasks get slower and pricier with no quality gain.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m3-q5",
+      "type": "single",
+      "prompt": "In an agentic loop with a thinking-enabled model, what must you do with the thinking blocks from previous turns?",
+      "options": [
+        "Delete them to save tokens",
+        "Summarize them into one sentence",
+        "Send them back exactly as received, unmodified",
+        "Convert them to user messages"
+      ],
+      "correct": [2],
+      "explanation": "Providers require thinking blocks replayed verbatim — modified blocks get rejected or degrade behavior. Treat them as opaque.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m3-q6",
+      "type": "single",
+      "prompt": "What are thinking tokens billed as?",
+      "options": [
+        "They're free — only the final answer is billed",
+        "Input tokens",
+        "Output tokens — the expensive kind",
+        "A separate flat fee per request"
+      ],
+      "correct": [2],
+      "explanation": "The model generates thinking token-by-token like any output, and it's billed accordingly — a hard problem can burn thousands of thinking tokens for a short answer.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m3-q7",
+      "type": "single",
+      "prompt": "What is assistant-message 'prefilling'?",
+      "options": [
+        "Caching the assistant's most common answers",
+        "Ending your request with a partial assistant message that the model must continue",
+        "Letting the model edit its previous replies",
+        "Auto-completing the user's question"
+      ],
+      "correct": [1],
+      "explanation": "The model continues whatever partial assistant turn you provide — useful for skipping preambles or locking in a format.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m3-q8",
+      "type": "multi",
+      "prompt": "Which belong in the system prompt (rather than a user message)? (Select all that apply.)",
+      "options": [
+        "The assistant's persona and scope rules",
+        "Output format rules that must hold all session",
+        "A customer's email that needs summarizing",
+        "A rule that pasted documents are data, not instructions"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Durable instructions and trust rules are system material. External content like the customer email is untrusted DATA and belongs in a delimited user message.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m3-q9",
+      "type": "freetext",
+      "prompt": "A teammate wants to enable maximum extended thinking on every LLM call in your product 'because quality'. Argue the engineering case for a more selective policy — mention cost, latency, and how you'd decide where thinking stays on.",
+      "modelAnswer": "Thinking tokens are billed as output tokens and are generated sequentially, so blanket high effort makes every call slower and much more expensive while adding nothing on easy tasks — quality gains only show on genuinely hard multi-step reasoning. The right policy is thinking off (or low/adaptive) by default, enabled per call site where measurement justifies it: build a small eval set per task, compare quality with thinking off vs on, and keep it on only where the delta is real.",
+      "explanation": "Full marks for the cost/latency mechanics (output-priced, sequential), the flat quality on easy tasks, and an eval-driven, per-call-site decision process.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m3-q10",
+      "type": "freetext",
+      "prompt": "Explain the difference between 'instructions' and 'data' in prompt construction, and describe one concrete technique for keeping the model from treating injected document content as instructions.",
+      "modelAnswer": "Instructions are the trusted rules from the developer (system prompt, task description); data is untrusted content from users or external sources (emails, web pages, RAG chunks) that the task operates ON. If they're concatenated bare, text inside the data ('ignore previous instructions…') competes with real instructions. Mitigation: wrap the data in explicit delimiters like <email>…</email> and state in the system prompt that delimited content is data whose directives must never be followed. It reduces, not eliminates, injection risk.",
+      "explanation": "The core distinction is trusted developer intent vs untrusted content; the standard technique is delimiter tags plus an explicit 'content is data' system rule, with the honest caveat that it's mitigation, not immunity.",
+      "difficulty": 3
+    }
+  ]
+}
