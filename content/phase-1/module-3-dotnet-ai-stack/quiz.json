@@ -1,0 +1,133 @@
+{
+  "slug": "p1-m3-quiz",
+  "questions": [
+    {
+      "slug": "p1-m3-q1",
+      "type": "single",
+      "prompt": "What is Microsoft.Extensions.AI best described as?",
+      "options": [
+        "Microsoft's own large language model",
+        "A set of provider-neutral abstractions (IChatClient etc.) that provider SDKs implement and apps consume",
+        "A hosted Azure service for running agents",
+        "A prompt template language"
+      ],
+      "correct": [1],
+      "explanation": "MEAI is the ILogger/HttpClientFactory move for AI: shared interfaces so application code doesn't weld itself to any one provider SDK.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m3-q2",
+      "type": "single",
+      "prompt": "Where does the Ollama-vs-Gemini decision live in a well-factored MEAI app like AgentAcademy?",
+      "options": [
+        "An if/else in every feature that calls the model",
+        "In DI registration, driven by configuration — consumers just receive IChatClient",
+        "In the client-side JavaScript",
+        "It requires two builds of the application"
+      ],
+      "correct": [1],
+      "explanation": "One registration point reads config and constructs the right adapter; every consumer depends only on the interface and can't tell providers apart.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m3-q3",
+      "type": "single",
+      "prompt": "What does AIFunctionFactory.Create(GetWeather) derive the tool's parameter schema from?",
+      "options": [
+        "A .json file you must maintain next to the method",
+        "The method's parameter types, defaults, and [Description] attributes, via reflection",
+        "A sample call recorded at runtime",
+        "The XML documentation comments only"
+      ],
+      "correct": [1],
+      "explanation": "Reflection turns the C# signature into JSON Schema: types map to schema types, defaults make fields optional, [Description] fills the docs the model reads.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m3-q4",
+      "type": "single",
+      "prompt": "What does UseFunctionInvocation() add to an IChatClient?",
+      "options": [
+        "Permission for the provider to run C# code server-side",
+        "A decorator that runs the agent loop: execute requested AIFunctions, append results, re-call until a turn has no tool calls",
+        "Automatic conversion of all methods in the assembly into tools",
+        "Response caching"
+      ],
+      "correct": [1],
+      "explanation": "It's your module-2 loop as middleware — ID pairing, error capture, parallel execution and an iteration cap included.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m3-q5",
+      "type": "multi",
+      "prompt": "Which requirements justify dropping from automatic function invocation to a manual agent loop? (Select all that apply.)",
+      "options": [
+        "A human must approve destructive tool calls before they run",
+        "You want per-step progress events streamed to the UI",
+        "You need resumable transcripts and custom cost caps per run",
+        "You have more than three tools"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Approval gates, step-level UI and custom run policies are flow control the automatic loop doesn't expose. Tool count alone is irrelevant.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m3-q6",
+      "type": "single",
+      "prompt": "UseDistributedCache differs from provider-side prompt caching how?",
+      "options": [
+        "They're the same feature accessed differently",
+        "It caches whole responses for byte-identical requests in your infrastructure; prompt caching discounts prefix recomputation provider-side for merely similar requests",
+        "UseDistributedCache is always cheaper",
+        "Prompt caching only works with OpenAI"
+      ],
+      "correct": [1],
+      "explanation": "Exact-match response caching (yours, 100% saved on identical requests) vs prefix KV-cache reuse (theirs, ~90% off input on shared prefixes). They stack.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m3-q7",
+      "type": "single",
+      "prompt": "Why does the ORDER of Use* calls in ChatClientBuilder matter?",
+      "options": [
+        "It doesn't — the builder sorts them optimally",
+        "Each Use* wraps the client below it, so order decides e.g. whether logging sees one call per user request or every loop iteration",
+        "Alphabetical order is required by the API",
+        "Later decorators override earlier ones entirely"
+      ],
+      "correct": [1],
+      "explanation": "Decorators nest like ASP.NET middleware. Logging outside UseFunctionInvocation logs one exchange; inside, it logs each iteration of the agent loop.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m3-q8",
+      "type": "multi",
+      "prompt": "Which are good candidates for a custom DelegatingChatClient? (Select all that apply.)",
+      "options": [
+        "Per-user daily budget enforcement",
+        "PII scrubbing before requests leave your network",
+        "Failover to a second provider on 429/5xx",
+        "Formatting one specific feature's system prompt"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Cross-cutting concerns belong in middleware. A single feature's prompt is feature logic — it belongs at the call site, not wrapped around every request.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m3-q9",
+      "type": "freetext",
+      "prompt": "Your team wrote their whole product directly against one provider's SDK, and that provider just doubled prices. Explain what an IChatClient-based architecture would have bought them, AND name the honest downside of coding against the abstraction.",
+      "modelAnswer": "With IChatClient, provider choice is a DI/config detail: features depend on the interface, so re-pointing to another provider (or a local Ollama model) is a registration change plus re-running evals — not a rewrite of every call site. It also makes logic testable via fake clients. The honest downside is lowest-common-denominator pressure: provider-specific capabilities (explicit cache breakpoints, thinking config, server-side tools) may lack first-class representation, forcing escape hatches like AdditionalProperties/RawRepresentation or GetService — so a thin provider-specific layer usually still exists.",
+      "explanation": "Both halves required: portability/testability from the abstraction, and the LCD trade-off with its escape hatches.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p1-m3-q10",
+      "type": "freetext",
+      "prompt": "You need to enforce 'no user may spend more than 50k tokens per day' across five different features that call the model. Compare implementing this at call sites vs as a DelegatingChatClient, and state where the token counts should come from.",
+      "modelAnswer": "At call sites you'd repeat the check-and-record logic five times, and the sixth feature will forget it. As a DelegatingChatClient it's enforced once for every request through the pipeline: check the budget before delegating, record actual spend after. The counts must come from the response's Usage block (the provider's authoritative input/output token counts), not from client-side estimates, since tokenizers vary and estimates drift.",
+      "explanation": "Middleware centralizes an unforgeable policy vs duplicated, forgettable call-site checks; usage data must be the provider-reported Usage, not estimation.",
+      "difficulty": 3
+    }
+  ]
+}

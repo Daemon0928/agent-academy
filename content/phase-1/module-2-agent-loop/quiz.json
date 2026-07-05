@@ -1,0 +1,133 @@
+{
+  "slug": "p1-m2-quiz",
+  "questions": [
+    {
+      "slug": "p1-m2-q1",
+      "type": "single",
+      "prompt": "In the core agent loop, what serves as the agent's complete working memory / state?",
+      "options": [
+        "A plan object your code maintains",
+        "The provider's server-side session",
+        "The message list you resend every iteration",
+        "A vector database"
+      ],
+      "correct": [2],
+      "explanation": "There is no other state: the model re-reads the full message list each iteration, and debugging an agent means reading that transcript.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m2-q2",
+      "type": "single",
+      "prompt": "What is the clean exit condition of the basic agent loop?",
+      "options": [
+        "The model's response contains no tool calls",
+        "The message list exceeds 100 entries",
+        "The model outputs the word 'DONE'",
+        "The provider closes the connection"
+      ],
+      "correct": [0],
+      "explanation": "The model answering (end_turn, no tool-use blocks) is the natural exit — often made explicit and structured with a terminal task_complete tool.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m2-q3",
+      "type": "single",
+      "prompt": "Why does an agent run's token cost grow roughly quadratically with step count?",
+      "options": [
+        "Output tokens get more expensive per step",
+        "Each iteration resends the entire growing conversation, so step n re-pays for steps 1…n-1",
+        "The model thinks longer as tasks progress",
+        "Tool definitions are re-uploaded with interest"
+      ],
+      "correct": [1],
+      "explanation": "Stateless API + growing transcript = each step re-reads all previous steps. Prompt caching is what makes long runs affordable, since appending preserves the prefix.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m2-q4",
+      "type": "multi",
+      "prompt": "Which caps should a production agent loop enforce in code? (Select all that apply.)",
+      "options": [
+        "Maximum iterations",
+        "Maximum cumulative cost, computed from usage blocks",
+        "Wall-clock timeout via CancellationToken",
+        "Minimum number of tool calls per run"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Iterations, cost and time are the three runaway dimensions. There's no reason to force a minimum of tool calls.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m2-q5",
+      "type": "single",
+      "prompt": "The response has stop_reason max_tokens and ends mid-tool-call. What do you do?",
+      "options": [
+        "Execute the partial tool call with the arguments received so far",
+        "Do not execute it — retry with a higher output limit or treat the turn as failed",
+        "Fill in the missing arguments yourself",
+        "Send an empty tool result for it"
+      ],
+      "correct": [1],
+      "explanation": "A truncated tool call is incomplete data, not a request. Executing guessed arguments is how agents do something nobody asked for.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m2-q6",
+      "type": "single",
+      "prompt": "Why is a terminal tool like task_complete(status, result) better than detecting 'I'm done' in the model's prose?",
+      "options": [
+        "It's cheaper in tokens",
+        "It gives a structured, unambiguous end signal and forces a structured final result — including honest 'blocked' outcomes",
+        "Providers require terminal tools for agentic use",
+        "It prevents the model from calling other tools"
+      ],
+      "correct": [1],
+      "explanation": "Parsing prose for completion is fragile; a terminal tool is explicit, machine-readable, and its status field makes failure a legitimate reportable outcome.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m2-q7",
+      "type": "single",
+      "prompt": "Which system-prompt line best prevents scope creep on a bug-fix agent?",
+      "options": [
+        "\"Stay focused and professional.\"",
+        "\"Fix the failing test. Do not modify other tests, refactor unrelated code, or update dependencies.\"",
+        "\"You are an expert 10x engineer.\"",
+        "\"Think carefully before acting.\""
+      ],
+      "correct": [1],
+      "explanation": "Naming the specific tempting actions works; generic focus/persona lines measurably don't.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m2-q8",
+      "type": "multi",
+      "prompt": "Your agent chose the wrong tool at step 3 of a run. According to the layer-repair discipline, where might the fix belong? (Select all that apply.)",
+      "options": [
+        "The tool's description (unclear or missing 'use X instead' cross-reference)",
+        "The system prompt's ENVIRONMENT section (missing domain fact made the wrong tool look right)",
+        "The loop's iteration cap",
+        "The result design of an earlier tool (its output misled the model)"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Wrong-tool choices trace to what the model read: descriptions, environment knowledge, or a misleading earlier result. The iteration cap has nothing to do with choice quality.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p1-m2-q9",
+      "type": "freetext",
+      "prompt": "Your agent occasionally gets stuck retrying the same failing tool call. Describe a two-layer defense: one in your loop code and one in the prompt/tool layer, and say why the code layer is still needed even with perfect prompts.",
+      "modelAnswer": "Code layer: detect repetition by hashing recent (tool, arguments) pairs and after N identical attempts inject a message telling the agent to stop and report the blocker (or abort via the iteration cap). Prompt/tool layer: make error results informative — what failed, why, what to try instead — and add a system-prompt rule like 'never retry an identical call more than twice; diagnose first'. The code layer is still required because model behavior is probabilistic: no prompt guarantees compliance, and hard caps are the only defense that cannot be ignored.",
+      "explanation": "Looking for: concrete repetition detection or caps in code, informative errors / anti-retry prompt rule, and the insight that prompts are probabilistic while code-enforced limits are guarantees.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p1-m2-q10",
+      "type": "freetext",
+      "prompt": "Explain why persisting the message list after every iteration makes an agent run resumable, and what would be lost if you persisted only the original task string.",
+      "modelAnswer": "The message list is the agent's entire state: every decision, tool call, and result lives there and the model re-derives its behavior from it each iteration. Reload it and continue the loop, and the run resumes exactly where it stopped. Persisting only the task string loses all work performed — tool results, discoveries, partial progress — so a resume would restart from zero, re-paying the full cost, re-executing tools, and possibly re-running side effects that already happened (which may not be safe to repeat).",
+      "explanation": "Core insight: transcript = complete state, so persistence makes iteration the unit of recovery; task-only persistence forfeits all progress and risks repeating side effects.",
+      "difficulty": 3
+    }
+  ]
+}

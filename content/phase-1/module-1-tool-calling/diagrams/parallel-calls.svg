@@ -1,0 +1,58 @@
+<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Parallel tool calls: one assistant turn, all results returned in one user message">
+  <style>
+    .box { rx: 8; stroke-width: 1.5; }
+    .lbl { font-size: 14px; fill: #d7dae3; }
+    .sub { font-size: 12px; fill: #8b91a3; }
+    .title { font-size: 17px; font-weight: 600; fill: #f4f5f9; }
+    .mono { font-family: Consolas, monospace; font-size: 12px; fill: #d7dae3; }
+    .arrow { stroke: #8b91a3; stroke-width: 1.5; fill: none; marker-end: url(#arr); }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+      .mono { fill: #2a2f3a; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b91a3"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="30" class="title">One assistant turn → run all calls → one user message with all results</text>
+
+  <!-- assistant turn -->
+  <rect x="20" y="55" width="260" height="90" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="32" y="78" class="lbl">assistant turn</text>
+  <text x="32" y="102" class="mono">tool_use tu_1 weather(Budapest)</text>
+  <text x="32" y="122" class="mono">tool_use tu_2 weather(Vienna)</text>
+
+  <!-- your code -->
+  <rect x="330" y="40" width="180" height="120" class="box" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="342" y="63" class="lbl">your C# code</text>
+  <text x="342" y="87" class="mono">Task.WhenAll(</text>
+  <text x="352" y="105" class="mono">Exec(tu_1),</text>
+  <text x="352" y="123" class="mono">Exec(tu_2))</text>
+  <text x="342" y="148" class="sub">runs concurrently</text>
+
+  <!-- user result message -->
+  <rect x="560" y="55" width="180" height="90" class="box" fill="#7bd88f1a" stroke="#7bd88f"/>
+  <text x="572" y="78" class="lbl">ONE user message</text>
+  <text x="572" y="102" class="mono">result for tu_1</text>
+  <text x="572" y="122" class="mono">result for tu_2</text>
+
+  <path class="arrow" d="M280 100 L330 100"/>
+  <path class="arrow" d="M510 100 L560 100"/>
+
+  <!-- anti-pattern -->
+  <text x="20" y="205" class="title">✗ Anti-pattern: answering calls one at a time</text>
+  <rect x="20" y="225" width="220" height="50" class="box" fill="#ff6b6b12" stroke="#ff6b6b"/>
+  <text x="32" y="248" class="mono">user: result for tu_1</text>
+  <text x="32" y="266" class="sub">tu_2 left unanswered…</text>
+  <rect x="290" y="225" width="450" height="50" class="box" fill="#ff6b6b12" stroke="#ff6b6b" stroke-dasharray="5 3"/>
+  <text x="302" y="248" class="lbl">API error: every outstanding tool_use must receive a result</text>
+  <text x="302" y="266" class="sub">collect all results first, then send a single message</text>
+  <path class="arrow" d="M240 250 L290 250"/>
+
+  <text x="20" y="315" class="sub">Failures included: if tu_2 threw, return an error-shaped result for tu_2 — never omit an ID.</text>
+</svg>

@@ -1,0 +1,4 @@
+slug: p1-m4-cli-agent
+title: "Project: build a CLI coding agent"
+description: "The Phase 1 capstone: a terminal agent with file tools, streaming output, approval gates and sane safety — the project that proves you understood the loop."
+order: 4

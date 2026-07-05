@@ -1,0 +1,4 @@
+slug: p1-m2-loop
+title: "The agent loop"
+description: "The ~30 lines of code that turn a chat model into an agent: the loop, its stop conditions, and keeping it from running away."
+order: 2

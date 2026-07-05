@@ -1,0 +1,4 @@
+slug: phase-1
+title: "Phase 1 — The Agent Loop in C#"
+description: "Tool calling, the loop that turns a chat model into an agent, the .NET AI stack, and building your first CLI agent."
+order: 1

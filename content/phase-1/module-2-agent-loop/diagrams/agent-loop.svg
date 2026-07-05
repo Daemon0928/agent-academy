@@ -1,0 +1,68 @@
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="The agent loop: model call, tool execution, append results, repeat until no tool calls">
+  <style>
+    .box { rx: 10; stroke-width: 1.5; }
+    .lbl { font-size: 14px; fill: #d7dae3; }
+    .sub { font-size: 12px; fill: #8b91a3; }
+    .title { font-size: 17px; font-weight: 600; fill: #f4f5f9; }
+    .arrow { stroke: #8b91a3; stroke-width: 1.6; fill: none; marker-end: url(#arr2); }
+    .loop { stroke: #4f9cff; stroke-width: 1.8; fill: none; marker-end: url(#arrB); }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+    }
+  </style>
+  <defs>
+    <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b91a3"/>
+    </marker>
+    <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#4f9cff"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="30" class="title">The agent loop — the message list is the entire state</text>
+
+  <!-- user task -->
+  <rect x="20" y="60" width="140" height="56" class="box" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="34" y="84" class="lbl">User task</text>
+  <text x="34" y="104" class="sub">appended first</text>
+
+  <!-- model -->
+  <rect x="220" y="60" width="180" height="56" class="box" fill="#4f9cff26" stroke="#4f9cff"/>
+  <text x="234" y="84" class="lbl">Model call</text>
+  <text x="234" y="104" class="sub">reads ALL messages</text>
+
+  <!-- decision -->
+  <rect x="460" y="60" width="130" height="56" class="box" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="474" y="84" class="lbl">Tool calls?</text>
+  <text x="474" y="104" class="sub">stop reason</text>
+
+  <!-- done -->
+  <rect x="640" y="60" width="100" height="56" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="654" y="84" class="lbl">Answer</text>
+  <text x="654" y="104" class="sub">loop ends</text>
+
+  <!-- execute -->
+  <rect x="460" y="200" width="180" height="56" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="474" y="224" class="lbl">Your code executes</text>
+  <text x="474" y="244" class="sub">Task.WhenAll, try/catch</text>
+
+  <!-- append -->
+  <rect x="180" y="200" width="200" height="56" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="194" y="224" class="lbl">Append results</text>
+  <text x="194" y="244" class="sub">one message, all IDs answered</text>
+
+  <path class="arrow" d="M160 88 L220 88"/>
+  <path class="arrow" d="M400 88 L460 88"/>
+  <path class="arrow" d="M590 88 L640 88"/>
+  <text x="598" y="80" class="sub">no</text>
+
+  <path class="loop" d="M525 116 L525 200"/>
+  <text x="533" y="165" class="sub">yes</text>
+  <path class="loop" d="M460 228 L380 228"/>
+  <path class="loop" d="M280 200 L280 130 L292 122"/>
+  <text x="200" y="170" class="sub">re-send everything → next iteration</text>
+
+  <text x="20" y="300" class="sub">Each iteration resends the full (growing) message list — prompt caching is what keeps a long run affordable.</text>
+</svg>

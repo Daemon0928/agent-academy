@@ -1,0 +1,4 @@
+slug: p1-m3-stack
+title: "The .NET AI stack"
+description: "Microsoft.Extensions.AI: the IChatClient abstraction, provider swapping, automatic function invocation, and the middleware pipeline."
+order: 3

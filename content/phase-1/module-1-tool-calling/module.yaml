@@ -1,0 +1,4 @@
+slug: p1-m1-tools
+title: "Tool calling"
+description: "How a text-only model 'uses tools': the request/response contract, designing tools the model can actually use, and handling parallel calls."
+order: 1
