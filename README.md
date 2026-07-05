@@ -27,12 +27,23 @@ Or with Docker:
 docker compose up --build
 ```
 
+### Enabling the AI features
+
+The AI tutor and free-text grading are off by default (`Ai:Provider = "none"`). Configure a provider:
+
+```jsonc
+// appsettings.Development.json — local Ollama
+"Ai": { "Provider": "ollama", "Model": "gpt-oss:20b", "Endpoint": "http://localhost:11434" }
+```
+
+For the hosted demo use Gemini: set `Ai__Provider=gemini`, `Ai__Model=gemini-2.5-flash` and supply the key via the `Ai__ApiKey` **environment variable** (never in config files). Non-owner profiles get a daily budget (default 20 tutor messages + 20 gradings) tracked in SQLite.
+
 ## Project status
 
 - [x] M0 — Scaffold: solution, client, CI, Docker, health + curriculum stub
-- [ ] M1 — Content pipeline (Markdown/frontmatter → SQLite), lesson UI, progress tracking
-- [ ] M2 — Quiz engine
-- [ ] M3 — AI tutor + AI-graded free-text answers
+- [x] M1 — Content pipeline (Markdown/frontmatter → SQLite), lesson UI, progress tracking
+- [x] M2 — Quiz engine
+- [x] M3 — AI tutor + AI-graded free-text answers
 - [ ] M4 — Full Phase 0–3 content
 - [ ] M5 — Owner auth, polish, public deploy
 

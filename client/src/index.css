@@ -214,3 +214,76 @@ ul { padding-left: 1.2rem; }
 .score-line { font-size: 1.15rem; }
 .btn-link { margin-left: 0.75rem; }
 .quiz-progress { margin-top: 1.5rem; }
+
+/* AI Tutor */
+.tutor-toggle { margin-top: 1.5rem; }
+
+.tutor-panel {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tutor-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--text-h);
+}
+.tutor-budget { flex: 1; font-size: 0.82rem; font-weight: normal; text-align: right; }
+.btn.small { padding: 0.15rem 0.55rem; align-self: center; }
+
+.tutor-log {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tutor-msg {
+  max-width: 88%;
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  white-space: pre-wrap;
+}
+.tutor-msg.user {
+  align-self: flex-end;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+.tutor-msg.assistant {
+  align-self: flex-start;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  white-space: normal;
+}
+.tutor-msg .markdown p:first-child { margin-top: 0; }
+.tutor-msg .markdown p:last-child { margin-bottom: 0; }
+
+.tutor-disabled { padding: 1rem; margin: 0; }
+
+.tutor-input {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+.tutor-input input {
+  flex: 1;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+.tutor-input .btn { align-self: center; }

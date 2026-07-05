@@ -87,6 +87,68 @@ function post<T>(url: string, body?: unknown): Promise<T> {
   })
 }
 
+export interface TutorMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface TutorHistory {
+  enabled: boolean
+  messages: TutorMessage[]
+  remaining: number | null
+}
+
+/**
+ * POSTs a tutor message and streams the SSE reply. Calls onText for each chunk;
+ * resolves when the server sends [DONE] or the stream ends.
+ */
+export async function streamTutor(
+  lessonSlug: string,
+  message: string,
+  onText: (text: string) => void,
+): Promise<void> {
+  const res = await fetch(`/api/tutor/${lessonSlug}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message }),
+  })
+  if (!res.ok || !res.body) {
+    const detail = res.status === 429
+      ? 'Daily AI tutor budget reached — come back tomorrow!'
+      : res.status === 503
+        ? 'The AI tutor is not enabled on this server.'
+        : `Tutor request failed (${res.status}).`
+    throw new Error(detail)
+  }
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+
+    let idx: number
+    while ((idx = buffer.indexOf('\n\n')) >= 0) {
+      const event = buffer.slice(0, idx)
+      buffer = buffer.slice(idx + 2)
+      if (!event.startsWith('data: ')) continue
+      const payload = event.slice(6)
+      if (payload === '[DONE]') return
+      let parsed: { text?: string; error?: string }
+      try {
+        parsed = JSON.parse(payload)
+      } catch {
+        continue
+      }
+      if (parsed.error) throw new Error(parsed.error)
+      if (parsed.text) onText(parsed.text)
+    }
+  }
+}
+
 export const api = {
   curriculum: () => request<PhaseSummary[]>('/api/curriculum'),
   lesson: (slug: string) => request<LessonDetail>(`/api/lessons/${slug}`),
@@ -97,4 +159,5 @@ export const api = {
   answer: (attemptId: number, questionSlug: string, payload: { selected?: number[]; text?: string }) =>
     post<AnswerFeedback>(`/api/quiz/attempts/${attemptId}/answers`, { questionSlug, ...payload }),
   finishAttempt: (attemptId: number) => post<QuizResult>(`/api/quiz/attempts/${attemptId}/finish`),
+  tutorHistory: (lessonSlug: string) => request<TutorHistory>(`/api/tutor/${lessonSlug}/history`),
 }

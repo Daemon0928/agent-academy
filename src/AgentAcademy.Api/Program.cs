@@ -1,5 +1,5 @@
 using AgentAcademy.Api.Endpoints;
-using AgentAcademy.Core.Services;
+using AgentAcademy.Infrastructure.Ai;
 using AgentAcademy.Infrastructure.Content;
 using AgentAcademy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 var dbPath = builder.Configuration["Database:Path"] ?? "agentacademy.db";
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<ContentLoader>();
-builder.Services.AddSingleton<IAnswerGrader, NullAnswerGrader>(); // replaced by LLM grader in M3
+builder.Services.AddAgentAcademyAi(builder.Configuration);
 
 const string devCors = "DevClient";
 builder.Services.AddCors(o => o.AddPolicy(devCors, p => p
@@ -58,6 +58,7 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok", time = DateTime.
 app.MapCurriculum();
 app.MapLessons();
 app.MapQuizzes();
+app.MapTutor();
 
 // Serve the built React client (wwwroot) in the Docker image / production
 app.UseDefaultFiles();

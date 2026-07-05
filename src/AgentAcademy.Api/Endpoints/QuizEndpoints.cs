@@ -1,8 +1,10 @@
 using System.Text.Json;
 using AgentAcademy.Core.Entities;
 using AgentAcademy.Core.Services;
+using AgentAcademy.Infrastructure.Ai;
 using AgentAcademy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace AgentAcademy.Api.Endpoints;
 
@@ -56,7 +58,8 @@ public static class QuizEndpoints
 
         // Submit one answer — returns immediate feedback
         app.MapPost("/api/quiz/attempts/{attemptId:int}/answers",
-            async (int attemptId, AnswerRequest req, HttpContext ctx, AppDbContext db, IAnswerGrader grader) =>
+            async (int attemptId, AnswerRequest req, HttpContext ctx, AppDbContext db, IAnswerGrader grader,
+                AiUsageService usage, IOptions<AiOptions> ai) =>
         {
             var profileId = await ProfileHttp.GetOrCreateProfileAsync(ctx, db);
             var attempt = await db.QuizAttempts
@@ -79,7 +82,10 @@ public static class QuizEndpoints
                 var text = (req.Text ?? "").Trim();
                 if (text.Length == 0) return Results.BadRequest(new { error = "Empty answer." });
 
-                var result = await grader.GradeAsync(question.Prompt, AnswerChecker.ModelAnswer(question), text);
+                // Only spend an LLM call if AI is enabled and the profile has grading budget left
+                var result = ai.Value.Enabled && await usage.TryConsumeAsync(profileId, AiUsageKind.Grading)
+                    ? await grader.GradeAsync(question.Prompt, AnswerChecker.ModelAnswer(question), text)
+                    : null;
                 graded = result is not null;
                 correct = result?.Correct ?? false;
                 feedback = result?.Feedback;

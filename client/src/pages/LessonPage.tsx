@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import 'highlight.js/styles/github-dark.css'
 import { api } from '../lib/api'
+import TutorPanel from '../components/TutorPanel'
 
 export default function LessonPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -64,6 +65,8 @@ export default function LessonPage() {
           {lesson.completed ? '✓ Completed' : 'Mark as completed'}
         </button>
       </div>
+
+      <TutorPanel lessonSlug={lesson.slug} />
     </article>
   )
 }

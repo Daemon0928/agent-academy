@@ -13,7 +13,10 @@ public class QuizFlowTests : IClassFixture<WebApplicationFactory<Program>>
     public QuizFlowTests(WebApplicationFactory<Program> factory)
     {
         _factory = factory.WithWebHostBuilder(b =>
-            b.UseSetting("Database:Path", Path.Combine(Path.GetTempPath(), $"aa-quiz-{Guid.NewGuid():N}.db")));
+        {
+            b.UseSetting("Database:Path", Path.Combine(Path.GetTempPath(), $"aa-quiz-{Guid.NewGuid():N}.db"));
+            b.UseSetting("Ai:Provider", "none"); // keep tests hermetic — no live Ollama
+        });
     }
 
     [Fact]
