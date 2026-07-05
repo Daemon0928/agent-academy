@@ -1,0 +1,16 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/AgentAcademy.Api/Dockerfile
+    ports:
+      - "5210:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Database__Path=/data/agentacademy.db
+    volumes:
+      - dbdata:/data
+      - ./content:/app/content:ro
+
+volumes:
+  dbdata:
