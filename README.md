@@ -47,18 +47,25 @@ The app has a single owner and an anonymous public-demo mode — no registration
 
 Progress and quiz attempts are keyed by content **slug**, so a content reload never orphans user data.
 
-## Deploy (Fly.io)
+## Self-host with Docker (Linux)
 
-The multi-stage `Dockerfile` builds the client, publishes the API, and bakes `/content` and the built client (`wwwroot`) into one image. SQLite lives on a persistent volume. Config lives in `fly.toml`; secrets are set separately.
+The multi-stage `Dockerfile` builds the client, publishes the API, and bakes `/content` and the built client (`wwwroot`) into a single image that serves everything on one port. `docker-compose.yml` runs it in Production with SQLite on a named volume. Intended for a Linux box on your network.
+
+**On the server** (Docker Engine + Compose plugin installed):
 
 ```bash
-fly launch --no-deploy                     # once — reads fly.toml (edit the app name first)
-fly volumes create aa_data --size 1 --region waw
-fly secrets set OWNER__PASSWORD=... Ai__ApiKey=...   # never in the repo
-fly deploy
+git clone <your-repo-url> agent-academy && cd agent-academy
+cp .env.example .env        # then edit: OWNER_PASSWORD, and AI_PROVIDER/AI_API_KEY if using AI
+docker compose up -d --build
 ```
 
-Azure App Service (free tier) works too: same image, mount a volume for the SQLite path (`Database__Path`).
+Reach it from the LAN at `http://<server-ip>:5210`. Secrets live in `.env` (gitignored) — never in the image or the repo.
+
+- **Update the app:** `git pull && docker compose up -d --build`
+- **Update only content:** `git pull`, then click **Reload content** as owner (no rebuild — content is bind-mounted read-only).
+- **Logs / stop:** `docker compose logs -f` · `docker compose down`
+
+> First run in Production has rate limiting on and requires `OWNER_PASSWORD` for owner mode; with `AI_PROVIDER=none` the site runs fully minus the tutor and free-text grading.
 
 ## Project status
 
@@ -67,9 +74,9 @@ Azure App Service (free tier) works too: same image, mount a volume for the SQLi
 - [x] M2 — Quiz engine
 - [x] M3 — AI tutor + AI-graded free-text answers
 - [x] M4 — Full Phase 0–3 content (43 lessons, 141 quiz questions, SVG diagrams)
-- [x] M5 — Owner auth, admin reload, rate limiting, About page, deploy config
+- [x] M5 — Owner auth, admin reload, rate limiting, About page, Docker self-host
 
-> _Deploy config (`fly.toml`, Dockerfile) is ready; running `fly deploy` and adding screenshots/GIFs to this README are the remaining hands-on steps._
+> _Self-host config (`Dockerfile`, `docker-compose.yml`, `.env.example`) is ready; adding screenshots/GIFs to this README is the remaining polish step._
 
 ---
 

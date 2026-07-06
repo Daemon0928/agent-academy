@@ -3,13 +3,26 @@ services:
     build:
       context: .
       dockerfile: src/AgentAcademy.Api/Dockerfile
+    image: agent-academy
+    restart: unless-stopped
     ports:
+      # host:container — reach it on the LAN at http://<server-ip>:5210
       - "5210:8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - Database__Path=/data/agentacademy.db
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Path: /data/agentacademy.db
+      # Secrets & AI config come from the .env file next to this compose file
+      # (copy .env.example → .env). Sensible defaults so it also runs with no .env.
+      Owner__Password: ${OWNER_PASSWORD:-}
+      Ai__Provider: ${AI_PROVIDER:-none}
+      Ai__Model: ${AI_MODEL:-}
+      Ai__ApiKey: ${AI_API_KEY:-}
     volumes:
+      # SQLite data persists across container rebuilds
       - dbdata:/data
+      # Course content mounted from the checkout, so `git pull` + owner "Reload content"
+      # updates lessons with no image rebuild. (Content is also baked into the image,
+      # so the app still works if you run it without this mount.)
       - ./content:/app/content:ro
 
 volumes:
