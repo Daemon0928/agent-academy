@@ -1,0 +1,119 @@
+{
+  "slug": "p2-m3-quiz",
+  "questions": [
+    {
+      "slug": "p2-m3-q1",
+      "type": "single",
+      "prompt": "Which query type does BM25 keyword search handle better than embeddings?",
+      "options": [
+        "Paraphrased conceptual questions",
+        "Exact identifiers like error codes and function names",
+        "Questions in a different language than the corpus",
+        "Questions about emotions"
+      ],
+      "correct": [1],
+      "explanation": "BM25 matches terms exactly with statistical weighting — rare exact tokens like 'E-4429' are its home turf and embeddings' blind spot.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m3-q2",
+      "type": "single",
+      "prompt": "Why does Reciprocal Rank Fusion combine rankings by position instead of by score?",
+      "options": [
+        "Positions are more precise than scores",
+        "BM25 and cosine scores live on incomparable scales — averaging them is meaningless, while ranks are scale-free",
+        "Scores are secret in most databases",
+        "RRF is faster to compute than addition"
+      ],
+      "correct": [1],
+      "explanation": "Unbounded BM25 scores and [-1,1] cosine can't be mixed arithmetically. Rank positions need no calibration, which is why RRF is the robust default.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m3-q3",
+      "type": "single",
+      "prompt": "Why fetch top 50–100 from each retriever before fusing, rather than top 5?",
+      "options": [
+        "Databases return 50 results by default",
+        "The candidates fusion rescues are precisely those that weren't in either top-5",
+        "RRF requires at least 50 documents mathematically",
+        "To warm up the cache"
+      ],
+      "correct": [1],
+      "explanation": "Fusion's value is promoting documents that each system ranked moderately. Cut the list after fusing (and after reranking), not before.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m3-q4",
+      "type": "single",
+      "prompt": "What can a cross-encoder reranker see that bi-encoder retrieval structurally cannot?",
+      "options": [
+        "The document's metadata",
+        "The interaction between query and document — full attention across both texts together, catching negation, role direction, and answer-vs-mention",
+        "The user's previous queries",
+        "More documents at once"
+      ],
+      "correct": [1],
+      "explanation": "Bi-encoders embed query and document independently (that's what makes them fast/precomputable); cross-encoders score the pair jointly — smarter, but per-pair inference.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m3-q5",
+      "type": "single",
+      "prompt": "Why can't you just run the cross-encoder over the whole corpus and skip retrieval?",
+      "options": [
+        "Cross-encoders have small context windows",
+        "It requires one model inference per query-document pair — infeasible over millions of documents, fine over a 50-candidate shortlist",
+        "Licensing forbids it",
+        "You can — that's the recommended architecture"
+      ],
+      "correct": [1],
+      "explanation": "Nothing is precomputable in a cross-encoder. The funnel exists so each cheap stage lets the next expensive stage afford to run.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m3-q6",
+      "type": "single",
+      "prompt": "In a chat UI, the user's third message is 'what about part-time employees?'. What's the standard fix before retrieval?",
+      "options": [
+        "Embed the whole conversation history as one vector",
+        "A cheap LLM rewrite that resolves references into a self-contained query using the conversation context",
+        "Ask the user to rephrase",
+        "Retrieve for every message in the history separately"
+      ],
+      "correct": [1],
+      "explanation": "Query rewriting (small model, temperature 0) turns anaphoric fragments into retrievable queries — the single most common RAG-in-chat fix.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m3-q7",
+      "type": "multi",
+      "prompt": "Which are honest characterizations of agentic RAG? (Select all that apply.)",
+      "options": [
+        "The retrieval pipeline becomes a tool; the agent decides what to search and whether results suffice",
+        "It naturally covers rewriting and decomposition, since the model authors its own queries",
+        "It costs multiple LLM round-trips per question",
+        "It should replace the fixed pipeline for all queries"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "All the strengths and the cost are real — which is why the production shape is tiered: fixed pipeline first, agentic escalation when grounding confidence is low.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m3-q8",
+      "type": "freetext",
+      "prompt": "Your RAG system handles 'how do I request annual leave?' well but fails on 'compare the annual leave policies for Hungary and Austria'. Explain why the second query fails against a standard pipeline and describe two fixes from this module.",
+      "modelAnswer": "Composite comparison queries retrieve poorly as a single vector: the best chunks about Hungary's policy and Austria's policy never co-rank high for the combined query, so one side (or both) is missing from the prompt. Fix 1: query decomposition — detect the composite question (e.g. the rewrite model returns subQueries), retrieve separately for 'annual leave policy Hungary' and 'annual leave policy Austria', and inject both result groups labeled. Fix 2: agentic RAG — give the search pipeline to an agent as a tool; it will naturally issue multiple searches and gather both sides before answering (at the cost of extra LLM round-trips).",
+      "explanation": "The core diagnosis: single-vector retrieval can't serve two subjects at once. Fixes: decomposition with grouped injection, or agentic multi-search.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p2-m3-q9",
+      "type": "freetext",
+      "prompt": "Sketch the full modern retrieval funnel from a million chunks to the prompt, naming each stage, its rough candidate count, and why each stage can afford to exist.",
+      "modelAnswer": "Stage 1: hybrid retrieval — BM25 and vector search each fetch ~50–100 candidates from the million-chunk index in milliseconds because both are cheap (inverted index; precomputed vectors + ANN). Stage 2: RRF fusion merges the two ranked lists by position into one candidate set (~50–100). Stage 3: cross-encoder reranking scores each query-candidate pair jointly — affordable only because the set is now small — producing a calibrated top 3–8. Stage 4: those few chunks are injected into the grounded generation prompt (k is a token budget). Each cheap stage narrows the field so the next smarter, slower stage can afford to run.",
+      "explanation": "Wanted: hybrid retrieve (wide) → fuse → rerank (narrow) → inject few, with the affordability logic connecting the stages.",
+      "difficulty": 3
+    }
+  ]
+}

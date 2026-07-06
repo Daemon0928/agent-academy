@@ -1,0 +1,68 @@
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="RAG pipeline: index-time and query-time stages">
+  <style>
+    .box { rx: 8; stroke-width: 1.5; }
+    .lbl { font-size: 13px; fill: #d7dae3; }
+    .sub { font-size: 11px; fill: #8b91a3; }
+    .title { font-size: 16px; font-weight: 600; fill: #f4f5f9; }
+    .arrow { stroke: #8b91a3; stroke-width: 1.5; fill: none; marker-end: url(#arrR); }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+    }
+  </style>
+  <defs>
+    <marker id="arrR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b91a3"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="28" class="title">Index time (offline)</text>
+  <rect x="20"  y="45" width="110" height="50" class="box" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="32"  y="66" class="lbl">Documents</text>
+  <text x="32"  y="84" class="sub">wiki, PDFs, code</text>
+
+  <rect x="180" y="45" width="100" height="50" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="192" y="66" class="lbl">Chunk</text>
+  <text x="192" y="84" class="sub">module 2</text>
+
+  <rect x="330" y="45" width="100" height="50" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="342" y="66" class="lbl">Embed</text>
+  <text x="342" y="84" class="sub">batched</text>
+
+  <rect x="480" y="45" width="140" height="50" class="box" fill="#4f9cff26" stroke="#4f9cff"/>
+  <text x="492" y="66" class="lbl">Vector store</text>
+  <text x="492" y="84" class="sub">vectors + text + metadata</text>
+
+  <path class="arrow" d="M130 70 L180 70"/>
+  <path class="arrow" d="M280 70 L330 70"/>
+  <path class="arrow" d="M430 70 L480 70"/>
+
+  <text x="20" y="150" class="title">Query time (per request)</text>
+  <rect x="20"  y="167" width="100" height="50" class="box" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="32"  y="188" class="lbl">Question</text>
+
+  <rect x="160" y="167" width="90" height="50" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="172" y="188" class="lbl">Embed</text>
+  <text x="172" y="206" class="sub">same model!</text>
+
+  <rect x="290" y="167" width="110" height="50" class="box" fill="#4f9cff1a" stroke="#4f9cff"/>
+  <text x="302" y="188" class="lbl">Retrieve top-k</text>
+  <text x="302" y="206" class="sub">+ hybrid, module 3</text>
+
+  <rect x="440" y="167" width="90" height="50" class="box" fill="#4f9cff1a" stroke="#4f9cff" stroke-dasharray="5 3"/>
+  <text x="452" y="188" class="lbl">Rerank</text>
+  <text x="452" y="206" class="sub">optional</text>
+
+  <rect x="570" y="167" width="170" height="50" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="582" y="188" class="lbl">Generate, grounded</text>
+  <text x="582" y="206" class="sub">chunks in prompt + citations</text>
+
+  <path class="arrow" d="M120 192 L160 192"/>
+  <path class="arrow" d="M250 192 L290 192"/>
+  <path class="arrow" d="M400 192 L440 192"/>
+  <path class="arrow" d="M530 192 L570 192"/>
+  <path class="arrow" d="M550 95 L550 130 L345 130 L345 167"/>
+
+  <text x="20" y="265" class="sub">Every arrow is a failure point — evaluation (module 4) measures each stage separately, not just the final answer.</text>
+</svg>

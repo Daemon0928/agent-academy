@@ -1,0 +1,119 @@
+{
+  "slug": "p2-m1-quiz",
+  "questions": [
+    {
+      "slug": "p2-m1-q1",
+      "type": "single",
+      "prompt": "What property of embedding vectors makes semantic search possible?",
+      "options": [
+        "They compress text losslessly",
+        "Semantically similar texts map to nearby points, even with no words in common",
+        "They encode the exact word order of the input",
+        "They are unique per document like a hash"
+      ],
+      "correct": [1],
+      "explanation": "The training objective places similar meanings close together in vector space — so 'reset my password' finds 'forgot my login credentials' despite zero shared words.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m1-q2",
+      "type": "single",
+      "prompt": "Why can't you compare a cosine score of 0.82 from one embedding model with 0.82 from another?",
+      "options": [
+        "One of them must be wrong",
+        "Score distributions are model-specific — thresholds must be calibrated per model, empirically",
+        "Cosine similarity only works on normalized vectors",
+        "You can — similarity scores are standardized"
+      ],
+      "correct": [1],
+      "explanation": "Different models produce different score distributions over the same data. A threshold that means 'relevant' for one model is meaningless for another.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m1-q3",
+      "type": "multi",
+      "prompt": "Which queries are embeddings notoriously BAD at handling? (Select all that apply.)",
+      "options": [
+        "Finding the chunk containing error code 'E-4429'",
+        "Distinguishing 'enable logging' from 'disable logging'",
+        "Finding 'annual leave policy' when the user asks about 'vacation days'",
+        "Retrieving 'revenue above 1M' correctly against numeric values"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Exact identifiers, negation, and numeric comparison are the classic embedding weaknesses. Synonym matching (vacation/annual leave) is exactly what embeddings are GOOD at.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m1-q4",
+      "type": "single",
+      "prompt": "You embedded your documents with model A and now embed queries with model B (same dimensions). What happens?",
+      "options": [
+        "An exception at query time",
+        "Nothing works at all — all scores are zero",
+        "Scores compute fine but rankings are meaningless — a silent quality failure",
+        "It works if both models are from the same company"
+      ],
+      "correct": [2],
+      "explanation": "Different models produce incompatible vector spaces. Same dimensions means the math runs without error — the results are just quietly bad. Pin the model and store its name with the index.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m1-q5",
+      "type": "single",
+      "prompt": "What is the correct cache key structure for embedding results?",
+      "options": [
+        "The document ID",
+        "The text's content hash alone",
+        "Model identifier + content hash",
+        "The timestamp of embedding"
+      ],
+      "correct": [2],
+      "explanation": "Content changes under stable IDs (so no doc IDs), and a model switch must invalidate (so the model belongs in the key).",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m1-q6",
+      "type": "single",
+      "prompt": "Your corpus is a 30k-token employee handbook that changes twice a year. What does this module recommend?",
+      "options": [
+        "A full RAG pipeline with a vector database",
+        "Long context: put the whole handbook in the (cached) prompt and skip RAG",
+        "Fine-tune a model on the handbook",
+        "An agentic search loop with grep tools"
+      ],
+      "correct": [1],
+      "explanation": "Small, static corpus fits comfortably in context; prompt caching makes the stable prefix ~10% cost. RAG's complexity must beat this baseline to justify itself.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m1-q7",
+      "type": "single",
+      "prompt": "Why is fine-tuning usually the WRONG tool for injecting company knowledge?",
+      "options": [
+        "It's illegal for proprietary data",
+        "Knowledge baked into weights goes stale, is expensive to refresh, and can't cite sources — fine-tuning is for style/behavior, retrieval is for facts",
+        "Fine-tuned models can't use tools",
+        "It requires more than a billion documents"
+      ],
+      "correct": [1],
+      "explanation": "'Fine-tuning teaches how, retrieval provides what.' Facts need freshness and citations; weights provide neither.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m1-q8",
+      "type": "freetext",
+      "prompt": "A user asks your RAG system 'how many support tickets last quarter mention the mobile app?' — and it confidently answers '7' based on the top retrieved chunks. Explain what's fundamentally wrong and what the right architecture for this question is.",
+      "modelAnswer": "Retrieval fetches the top-k most similar chunks — it cannot enumerate or count over the whole corpus, so any count it produces comes from whatever happened to be retrieved, and the model fluently presents that sample as a total. Aggregation questions are database queries: the right architecture is structured data + SQL (or giving an agent a query tool), with RAG reserved for semantic 'what does X say' questions. The dangerous part is the confident delivery of the wrong number.",
+      "explanation": "Key insight: top-k retrieval fundamentally can't aggregate/count; aggregation belongs to a database/query tool; the fluent-but-wrong answer is the trap.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p2-m1-q9",
+      "type": "freetext",
+      "prompt": "Your team's RAG quality 'suddenly degraded' after a routine deployment. Based on this module, name two specific silent failure modes you would check first, and how you'd detect each.",
+      "modelAnswer": "First: an embedding model mismatch — the deployment may have changed the query-side embedding model or version while the index still holds old vectors; same dimensions means no exception, just meaningless rankings. Detect by comparing the model tag stored with the index against the runtime config (and add a startup guard). Second: silent input truncation — a chunking or model change may push chunks over the embedder's token limit, so tails of chunks vanish from vectors. Detect by checking chunk token lengths against the embedder's limit and re-running a small retrieval eval set (fixed questions with known correct chunks) that would catch both regressions automatically.",
+      "explanation": "The two canonical silent failures: model/space mismatch (detect via stored model tag + guard) and over-limit truncation (detect via length checks); a fixed retrieval eval set catches either.",
+      "difficulty": 3
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+slug: p2-m3-hybrid
+title: "Hybrid search, reranking and query transformation"
+description: "Fixing what embeddings miss: BM25 + vectors fused with RRF, cross-encoder reranking, and rewriting bad queries into good ones."
+order: 3

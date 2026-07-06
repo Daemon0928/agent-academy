@@ -1,0 +1,4 @@
+slug: p2-m1-embeddings
+title: "Embeddings and semantic search"
+description: "Text as vectors: what embeddings capture, cosine similarity, and building semantic search in .NET before any database enters the picture."
+order: 1

@@ -1,0 +1,4 @@
+slug: p2-m2-chunking
+title: "Chunking, vector stores and grounded generation"
+description: "Splitting documents without destroying answers, choosing a store you won't regret, and making the model answer from the chunks — with citations."
+order: 2

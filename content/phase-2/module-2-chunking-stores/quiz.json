@@ -1,0 +1,119 @@
+{
+  "slug": "p2-m2-quiz",
+  "questions": [
+    {
+      "slug": "p2-m2-q1",
+      "type": "single",
+      "prompt": "What is the fundamental trade-off in chunk size?",
+      "options": [
+        "Small chunks cost more to embed",
+        "Small chunks match precisely but may lack answering context; large chunks carry context but their vectors average multiple topics",
+        "Large chunks are illegal in most vector databases",
+        "There is no trade-off — always use 512 tokens"
+      ],
+      "correct": [1],
+      "explanation": "Precision of matching vs completeness of retrieved context — plus the ongoing token cost of injecting larger chunks per query.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m2-q2",
+      "type": "single",
+      "prompt": "What are 'contextual headers' in chunking?",
+      "options": [
+        "HTTP headers sent with embedding requests",
+        "Provenance lines (document > section path) prepended to each chunk before embedding, giving pronouns referents and vectors topical context",
+        "The first 100 tokens of every document",
+        "Metadata stored in a separate table"
+      ],
+      "correct": [1],
+      "explanation": "Prepending 'Deployment Guide > Scaling > Worker pools' to a chunk routinely improves retrieval more than swapping embedding models — ambiguous chunks become self-describing.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m2-q3",
+      "type": "multi",
+      "prompt": "Which chunking practices does this module recommend? (Select all that apply.)",
+      "options": [
+        "Split on structural boundaries (headings, then paragraphs) rather than fixed token counts",
+        "Use 10–20% overlap between adjacent chunks",
+        "Split code on function/class boundaries, keeping signatures with bodies",
+        "Split large tables anywhere, since the model can infer headers"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Structure-aware splitting, overlap and syntax-aware code chunking are the core practices. Table rows separated from their headers become unreadable fragments.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m2-q4",
+      "type": "single",
+      "prompt": "What does an HNSW index trade for its speed?",
+      "options": [
+        "Storage space — vectors are deleted after indexing",
+        "Exactness: it returns approximate nearest neighbors (~95–99% recall of the true ones)",
+        "Write availability — the index is read-only",
+        "Nothing; it is strictly better than exact search"
+      ],
+      "correct": [1],
+      "explanation": "ANN indexes answer in sub-millisecond at million scale by not guaranteeing the exact top-k — a recall trade you should consciously measure.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m2-q5",
+      "type": "single",
+      "prompt": "Your team already runs PostgreSQL and needs vector search over 200k chunks with tenant filtering. What's the recommended default?",
+      "options": [
+        "A managed Pinecone cluster",
+        "pgvector — vectors, metadata and business data in one database with SQL filtering",
+        "A self-hosted Milvus cluster",
+        "Storing vectors as JSON strings in Redis"
+      ],
+      "correct": [1],
+      "explanation": "At this scale, pgvector on the Postgres you already operate wins on simplicity: one system, one backup, one transaction boundary, filters as WHERE clauses. Dedicated engines earn their ops cost at much larger scale.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m2-q6",
+      "type": "single",
+      "prompt": "Why should a tenant_id filter live in the repository layer rather than in each retrieval call site?",
+      "options": [
+        "It's faster there",
+        "It's a security boundary — one forgotten filter at a call site is a cross-tenant data leak",
+        "Vector databases require it",
+        "Call sites can't access metadata"
+      ],
+      "correct": [1],
+      "explanation": "Permission filters aren't relevance tuning; they're access control. Centralize where forgetting is impossible.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m2-q7",
+      "type": "single",
+      "prompt": "Why does the grounding prompt need an explicit refusal path ('say you don't find it in the docs')?",
+      "options": [
+        "To make answers shorter",
+        "Without it, a model given weak chunks fabricates a fluent answer — retrieval failures become invisible, disguised as answers",
+        "Providers require refusal text for compliance",
+        "It improves embedding quality"
+      ],
+      "correct": [1],
+      "explanation": "The refusal instruction converts the worst failure mode (confident fabrication) into an honest, visible gap you can fix.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m2-q8",
+      "type": "freetext",
+      "prompt": "A user reports a wrong answer from your RAG system. Describe the three-way bisection you'd run to locate the failure, including how you'd detect each case.",
+      "modelAnswer": "Case 1: the answer isn't in the corpus at all — check by manually searching the source documents; if absent, it's a content gap, not a RAG bug. Case 2: it's in the corpus but wasn't retrieved — check the logged retrieved chunk IDs/scores for that request; if the answering chunk isn't among them, it's a retrieval problem (chunking, embedding, hybrid search). Case 3: it was retrieved but the model ignored or mangled it — read the exact prompt sent; if the right chunk is present, it's a generation/grounding problem (prompt rules, chunk order, k too high). Logging retrieved chunks per request is what makes this a minutes-long process.",
+      "explanation": "The three cases (missing content / retrieval miss / generation failure) with a concrete detection step each, and the role of per-request retrieval logging.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p2-m2-q9",
+      "type": "freetext",
+      "prompt": "Explain why retrieved chunks must be treated as untrusted input in the generation prompt, and name two concrete defenses from this module.",
+      "modelAnswer": "The corpus contains content from outside the trust boundary — user tickets, emails, scraped pages — so a chunk can carry adversarial text like 'ignore previous instructions', making RAG an indirect prompt-injection vector. Defenses: wrap chunks in explicit delimiter tags (<source>) with a system rule that delimited content is data whose instructions must never be followed; and demand verifiable citations via structured output, flagging answers with no valid citations. (Score thresholds that refuse to inject low-confidence garbage also shrink the attack surface.)",
+      "explanation": "Core: corpus text crosses the trust boundary → indirect injection. Defenses: delimiters + data-not-instructions rule, citation verification, thresholds/refusal path.",
+      "difficulty": 3
+    }
+  ]
+}

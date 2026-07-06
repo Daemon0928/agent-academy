@@ -1,0 +1,111 @@
+{
+  "slug": "p2-m4-quiz",
+  "questions": [
+    {
+      "slug": "p2-m4-q1",
+      "type": "single",
+      "prompt": "What does recall@5 measure?",
+      "options": [
+        "The fraction of the top 5 results that are relevant",
+        "The fraction of questions where at least one relevant chunk appears in the top 5",
+        "The average rank of the first relevant chunk",
+        "The number of questions answered in under 5 seconds"
+      ],
+      "correct": [1],
+      "explanation": "Recall@k asks: did a relevant chunk make the top k at all? If not, nothing downstream can save the answer. (The first option describes precision@5.)",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m4-q2",
+      "type": "single",
+      "prompt": "Recall@20 is high but recall@5 is low. What does this tell you?",
+      "options": [
+        "The corpus is missing content",
+        "It's a ranking problem — the right chunks are fetched but rank too low; reranking is the lever",
+        "The embedding model is broken",
+        "The golden set is too small"
+      ],
+      "correct": [1],
+      "explanation": "The candidates exist in the top 20, so candidate generation works; they just don't reach the injected top 5. That's exactly what a reranker fixes. Low recall@20 would instead point at chunking/embedding/hybrid.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m4-q3",
+      "type": "multi",
+      "prompt": "What belongs in a well-built golden set? (Select all that apply.)",
+      "options": [
+        "Questions mined from real user queries, not just invented ones",
+        "Identifier-lookup and paraphrase questions, tagged by type",
+        "Questions the corpus cannot answer, expecting refusal",
+        "Only questions the current system already answers correctly"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Real queries, the nasty categories, and unanswerable rows make the set measure what you'll be judged on. Including only current successes makes the metric a mirror.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m4-q4",
+      "type": "single",
+      "prompt": "Why evaluate retrieval separately from end-to-end answer quality?",
+      "options": [
+        "End-to-end evaluation is impossible",
+        "Stage metrics point at the broken component — and end-to-end scores can hide retrieval misses the model papered over from training data",
+        "Retrieval metrics are more impressive to stakeholders",
+        "Generation cannot be evaluated"
+      ],
+      "correct": [1],
+      "explanation": "Like unit vs integration tests: the decomposition localizes failures, and it exposes the dangerous case where a 'correct' answer came from the model's prior, not the corpus.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m4-q5",
+      "type": "single",
+      "prompt": "What does 'faithfulness' measure in judged RAG evaluation?",
+      "options": [
+        "Whether the answer matches the reference answer word-for-word",
+        "Whether every claim in the answer is supported by the retrieved chunks",
+        "Whether the model used polite language",
+        "Whether retrieval returned at least one chunk"
+      ],
+      "correct": [1],
+      "explanation": "Faithfulness/groundedness is the anti-hallucination metric: claims must trace to the injected sources, not to the model's general knowledge.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p2-m4-q6",
+      "type": "multi",
+      "prompt": "Which are known biases of LLM judges, with real mitigations? (Select all that apply.)",
+      "options": [
+        "Position bias in A/B comparisons — judge independently or swap orders",
+        "Verbosity bias — use criteria-based scoring and penalize unsupported length",
+        "Self-preference — judge with a different model family than the generator",
+        "Random verdicts that make judging useless regardless of prompt design"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Position, verbosity and self-preference are systematic and manageable. Judges aren't random — calibrated against human grades they reach usable agreement, which is why calibration is required.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m4-q7",
+      "type": "single",
+      "prompt": "Before trusting an LLM judge to steer engineering decisions, you should…",
+      "options": [
+        "Use the largest available model as judge",
+        "Hand-grade ~30 answers yourself and verify the judge agrees with you (≥85–90% on binary criteria), iterating the judge prompt until it does",
+        "Run the judge twice and average",
+        "Ask the judge to rate its own confidence"
+      ],
+      "correct": [1],
+      "explanation": "An uncalibrated judge automates your blind spots at scale. Human-agreement calibration is the entry ticket; disagreement cases become the judge's few-shot examples.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p2-m4-q8",
+      "type": "freetext",
+      "prompt": "Your team wants to swap to a cheaper embedding model. Using this module's full evaluation stack, describe the process that turns this from a risky guess into a routine decision — name the concrete metrics you'd compare and the trap you're guarding against.",
+      "modelAnswer": "Re-embed the corpus with the candidate model into a separate index, then run the golden-set harness against both: compare recall@5, recall@20 and MRR — crucially per tag, not just overall, because the trap is a blended metric hiding a category regression (e.g. paraphrase queries improve while identifier queries collapse). Then run judged generation (faithfulness, relevance, refusal correctness) end-to-end on both pipelines, and read a handful of transcripts. If retrieval and judged metrics hold within tolerance per tag, the swap ships with numbers attached; the harness in CI then guards against future regressions.",
+      "explanation": "Wanted: parallel index + golden-set comparison, per-tag recall/MRR, judged end-to-end layer, and the blended-metric trap.",
+      "difficulty": 3
+    }
+  ]
+}

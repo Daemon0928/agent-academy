@@ -1,0 +1,49 @@
+<svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Chunking strategies: fixed-size cuts mid-topic; structure-aware follows headings; overlap bridges boundaries">
+  <style>
+    .lbl { font-size: 13px; fill: #d7dae3; }
+    .sub { font-size: 11px; fill: #8b91a3; }
+    .title { font-size: 16px; font-weight: 600; fill: #f4f5f9; }
+    .bad { font-size: 12px; font-weight: 600; fill: #ff6b6b; }
+    .good { font-size: 12px; font-weight: 600; fill: #7bd88f; }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+      .bad { fill: #d43c3c; }
+      .good { fill: #2e9e4f; }
+    }
+  </style>
+
+  <text x="20" y="28" class="title">The same document, three ways to cut it</text>
+
+  <!-- document -->
+  <text x="20" y="60" class="sub">Document sections:</text>
+  <rect x="150" y="45" width="180" height="24" rx="5" fill="#4f9cff33" stroke="#4f9cff" stroke-width="1.2"/>
+  <text x="158" y="62" class="sub">§ Install (topic A)</text>
+  <rect x="334" y="45" width="240" height="24" rx="5" fill="#b48cff33" stroke="#b48cff" stroke-width="1.2"/>
+  <text x="342" y="62" class="sub">§ Configuration (topic B)</text>
+  <rect x="578" y="45" width="160" height="24" rx="5" fill="#ffb45c33" stroke="#ffb45c" stroke-width="1.2"/>
+  <text x="586" y="62" class="sub">§ Scaling (topic C)</text>
+
+  <!-- fixed -->
+  <text x="20" y="110" class="bad">✗ Fixed-size</text>
+  <rect x="150" y="95" width="196" height="24" rx="5" fill="none" stroke="#ff6b6b" stroke-width="1.4"/>
+  <rect x="350" y="95" width="196" height="24" rx="5" fill="none" stroke="#ff6b6b" stroke-width="1.4"/>
+  <rect x="550" y="95" width="188" height="24" rx="5" fill="none" stroke="#ff6b6b" stroke-width="1.4"/>
+  <text x="150" y="136" class="sub">cuts mid-topic: chunk 2 mixes B's start with A's tail — its vector is about neither</text>
+
+  <!-- structure aware -->
+  <text x="20" y="180" class="good">✓ Structure-aware</text>
+  <rect x="150" y="165" width="180" height="24" rx="5" fill="none" stroke="#7bd88f" stroke-width="1.4"/>
+  <rect x="334" y="165" width="240" height="24" rx="5" fill="none" stroke="#7bd88f" stroke-width="1.4"/>
+  <rect x="578" y="165" width="160" height="24" rx="5" fill="none" stroke="#7bd88f" stroke-width="1.4"/>
+  <text x="150" y="206" class="sub">chunk boundaries = section boundaries: one topic per vector</text>
+
+  <!-- overlap + headers -->
+  <text x="20" y="250" class="good">✓ + overlap & headers</text>
+  <rect x="150" y="235" width="200" height="24" rx="5" fill="#7bd88f11" stroke="#7bd88f" stroke-width="1.4"/>
+  <rect x="330" y="235" width="264" height="24" rx="5" fill="#7bd88f11" stroke="#7bd88f" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <rect x="574" y="235" width="164" height="24" rx="5" fill="#7bd88f11" stroke="#7bd88f" stroke-width="1.4"/>
+  <text x="150" y="276" class="sub">10–20% overlap bridges boundary-straddling answers; each chunk embeds with</text>
+  <text x="150" y="292" class="sub">a prepended header: "Deployment Guide &gt; Configuration &gt; …"</text>
+</svg>

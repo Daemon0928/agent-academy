@@ -1,0 +1,4 @@
+slug: phase-2
+title: "Phase 2 — Retrieval-Augmented Generation"
+description: "Embeddings, chunking, vector and hybrid search, reranking — and the evaluation discipline that separates working RAG from a demo."
+order: 2

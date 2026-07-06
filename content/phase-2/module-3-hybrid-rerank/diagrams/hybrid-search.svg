@@ -1,0 +1,58 @@
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Hybrid search: BM25 and vector retrieval fused by reciprocal rank fusion, then reranked">
+  <style>
+    .box { rx: 8; stroke-width: 1.5; }
+    .lbl { font-size: 13px; fill: #d7dae3; }
+    .sub { font-size: 11px; fill: #8b91a3; }
+    .title { font-size: 16px; font-weight: 600; fill: #f4f5f9; }
+    .arrow { stroke: #8b91a3; stroke-width: 1.5; fill: none; marker-end: url(#arrH); }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+    }
+  </style>
+  <defs>
+    <marker id="arrH" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b91a3"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="28" class="title">"error E-4429 when cancelling an order"</text>
+
+  <rect x="20" y="50" width="140" height="50" class="box" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="32" y="71" class="lbl">Query</text>
+  <text x="32" y="89" class="sub">identifier + concept</text>
+
+  <!-- BM25 branch -->
+  <rect x="230" y="45" width="180" height="56" class="box" fill="#ffb45c22" stroke="#ffb45c"/>
+  <text x="242" y="67" class="lbl">BM25 keyword search</text>
+  <text x="242" y="87" class="sub">nails "E-4429" exactly</text>
+
+  <!-- vector branch -->
+  <rect x="230" y="130" width="180" height="56" class="box" fill="#4f9cff22" stroke="#4f9cff"/>
+  <text x="242" y="152" class="lbl">Vector search</text>
+  <text x="242" y="172" class="sub">gets "cancelling an order"</text>
+
+  <path class="arrow" d="M160 70 L230 70"/>
+  <path class="arrow" d="M160 82 L200 82 L200 158 L230 158"/>
+
+  <!-- RRF -->
+  <rect x="470" y="85" width="140" height="60" class="box" fill="#b48cff22" stroke="#b48cff"/>
+  <text x="482" y="108" class="lbl">RRF fusion</text>
+  <text x="482" y="128" class="sub">Σ 1/(k + rank)</text>
+
+  <path class="arrow" d="M410 73 L440 73 L440 105 L470 105"/>
+  <path class="arrow" d="M410 158 L440 158 L440 125 L470 125"/>
+  <text x="414" y="60" class="sub">top 50</text>
+  <text x="414" y="200" class="sub">top 50</text>
+
+  <!-- rerank -->
+  <rect x="640" y="85" width="100" height="60" class="box" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="652" y="108" class="lbl">Rerank</text>
+  <text x="652" y="128" class="sub">→ top 3–8</text>
+
+  <path class="arrow" d="M610 115 L640 115"/>
+
+  <text x="20" y="250" class="sub">Fetch generously from each retriever (50–100), fuse by rank position (scores aren't comparable across systems),</text>
+  <text x="20" y="268" class="sub">then let a cross-encoder reranker pick the few chunks that actually enter the prompt.</text>
+</svg>

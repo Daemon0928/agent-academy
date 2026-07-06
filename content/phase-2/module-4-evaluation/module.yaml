@@ -1,0 +1,4 @@
+slug: p2-m4-eval
+title: "Evaluating RAG"
+description: "Golden sets, retrieval metrics, LLM-as-judge — the measurement harness that turns every tuning decision from folklore into evidence."
+order: 4
