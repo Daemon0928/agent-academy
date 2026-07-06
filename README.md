@@ -44,7 +44,7 @@ For the hosted demo use Gemini: set `Ai__Provider=gemini`, `Ai__Model=gemini-2.5
 - [x] M1 — Content pipeline (Markdown/frontmatter → SQLite), lesson UI, progress tracking
 - [x] M2 — Quiz engine
 - [x] M3 — AI tutor + AI-graded free-text answers
-- [ ] M4 — Full Phase 0–3 content
+- [x] M4 — Full Phase 0–3 content (43 lessons, ~140 quiz questions, SVG diagrams)
 - [ ] M5 — Owner auth, polish, public deploy
 
 ---
