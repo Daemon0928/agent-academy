@@ -1,7 +1,9 @@
+using System.Threading.RateLimiting;
 using AgentAcademy.Api.Endpoints;
 using AgentAcademy.Infrastructure.Ai;
 using AgentAcademy.Infrastructure.Content;
 using AgentAcademy.Infrastructure.Data;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
@@ -11,6 +13,33 @@ var dbPath = builder.Configuration["Database:Path"] ?? "agentacademy.db";
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<ContentLoader>();
 builder.Services.AddAgentAcademyAi(builder.Configuration);
+
+// Resolve the content directory once and share it (startup sync + admin reload)
+var contentPath = Path.GetFullPath(
+    Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Content:Path"] ?? "content"));
+builder.Services.AddSingleton(new ContentLocation(contentPath));
+
+// Global abuse protection for the public demo: per-IP fixed window. This is the coarse
+// outer gate; the fine-grained per-profile daily AI budget lives in AiUsageService.
+// Disabled by default in Development/tests (see appsettings.Development.json).
+var rateLimitingEnabled = builder.Configuration.GetValue("RateLimit:Enabled", true);
+if (rateLimitingEnabled)
+{
+    var permitPerMinute = builder.Configuration.GetValue("RateLimit:PermitLimitPerMinute", 120);
+    builder.Services.AddRateLimiter(o =>
+    {
+        o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = permitPerMinute,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
+    });
+}
 
 const string devCors = "DevClient";
 builder.Services.AddCors(o => o.AddPolicy(devCors, p => p
@@ -22,10 +51,7 @@ builder.Services.AddCors(o => o.AddPolicy(devCors, p => p
 var app = builder.Build();
 
 app.UseCors(devCors);
-
-// Resolve the content directory (markdown lessons, quizzes, diagrams)
-var contentPath = Path.GetFullPath(
-    Path.Combine(app.Environment.ContentRootPath, app.Configuration["Content:Path"] ?? "content"));
+if (rateLimitingEnabled) app.UseRateLimiter();
 
 // Create schema and sync content from disk
 using (var scope = app.Services.CreateScope())
@@ -59,6 +85,8 @@ app.MapCurriculum();
 app.MapLessons();
 app.MapQuizzes();
 app.MapTutor();
+app.MapAuth();
+app.MapAdmin();
 
 // Serve the built React client (wwwroot) in the Docker image / production
 app.UseDefaultFiles();
