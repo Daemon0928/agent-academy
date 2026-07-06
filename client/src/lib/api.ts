@@ -149,8 +149,44 @@ export async function streamTutor(
   }
 }
 
+export interface AuthState {
+  isOwner: boolean
+  ownerLoginAvailable: boolean
+}
+
+export interface ReloadResult {
+  phases: number
+  modules: number
+  lessons: number
+  quizzes: number
+  questions: number
+}
+
+/** POST that surfaces the server's problem-detail message on failure (for login errors). */
+async function postOrThrow<T>(url: string, body?: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!res.ok) {
+    let message = `Request failed (${res.status}).`
+    try {
+      const problem = await res.json()
+      if (problem?.detail) message = problem.detail
+    } catch { /* keep default */ }
+    throw new Error(message)
+  }
+  return res.json() as Promise<T>
+}
+
 export const api = {
   curriculum: () => request<PhaseSummary[]>('/api/curriculum'),
+  me: () => request<AuthState>('/api/auth/me'),
+  ownerLogin: (password: string) => postOrThrow<{ isOwner: boolean }>('/api/auth/owner', { password }),
+  logout: () => post<{ isOwner: boolean }>('/api/auth/logout'),
+  reloadContent: () => postOrThrow<ReloadResult>('/api/admin/reload'),
   lesson: (slug: string) => request<LessonDetail>(`/api/lessons/${slug}`),
   completeLesson: (slug: string) =>
     post<{ slug: string; completed: boolean }>(`/api/lessons/${slug}/complete`),
