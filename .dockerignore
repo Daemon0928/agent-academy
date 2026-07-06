@@ -1,0 +1,13 @@
+# Keep the build context small and reproducible — let the image rebuild everything.
+**/bin
+**/obj
+**/node_modules
+client/dist
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.git
+.github
+.vs
+.vscode
+*.user
