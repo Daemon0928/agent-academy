@@ -1,0 +1,4 @@
+slug: phase-3
+title: "Phase 3 — MCP & Context Engineering"
+description: "The Model Context Protocol that standardizes agent-tool wiring, building a C# MCP server, and the context engineering that keeps long-horizon agents coherent."
+order: 3

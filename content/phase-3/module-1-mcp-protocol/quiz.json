@@ -1,0 +1,125 @@
+{
+  "slug": "p3-m1-quiz",
+  "questions": [
+    {
+      "slug": "p3-m1-q1",
+      "type": "single",
+      "prompt": "What problem was MCP primarily designed to solve?",
+      "options": [
+        "Making models call tools at all — a capability they lacked before",
+        "The M×N integration explosion: M AI apps each writing bespoke connectors to N systems",
+        "Reducing token costs of tool descriptions",
+        "Letting models run without an API key"
+      ],
+      "correct": [1],
+      "explanation": "Models could already call tools (Phase 1). MCP standardizes the plumbing so M apps and N systems need M+N integrations, not M×N — the Language Server Protocol idea aimed at AI.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m1-q2",
+      "type": "single",
+      "prompt": "In MCP's roles, which component is the security/trust boundary that gates tool execution?",
+      "options": [
+        "The server",
+        "The client connector",
+        "The host application",
+        "The LLM itself"
+      ],
+      "correct": [2],
+      "explanation": "The host owns the LLM interaction and enforces trust and user approval. The model proposes a tool call; the host disposes. Servers are humble providers that know nothing about the model.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m1-q3",
+      "type": "single",
+      "prompt": "A host connects to three MCP servers. How many clients does it run?",
+      "options": [
+        "One client multiplexing all three",
+        "Three — one client per server, each a 1:1 stateful session",
+        "Zero — the host talks to servers directly",
+        "It depends on the transport"
+      ],
+      "correct": [1],
+      "explanation": "Each server gets its own client maintaining a dedicated stateful session. The host manages the set of clients.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m1-q4",
+      "type": "multi",
+      "prompt": "Match the primitive to who controls it. Which mappings are correct? (Select all that apply.)",
+      "options": [
+        "Tools — model-controlled (the model decides to invoke them in the loop)",
+        "Resources — application-controlled (the host loads them as context)",
+        "Prompts — user-controlled (the user deliberately invokes a template)",
+        "Resources — model-controlled (the model fetches whatever data it wants)"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "The control axis is the whole point: model→tool, app→resource, user→prompt. Resources are app-loaded context, not a model reach-out — that's the distinction that keeps servers from dumping everything into the tool list.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m1-q5",
+      "type": "single",
+      "prompt": "A server needs a little LLM intelligence mid-task but shouldn't embed its own API key. Which MCP feature fits?",
+      "options": [
+        "A resource",
+        "Sampling — the server asks the host's LLM to run a completion",
+        "A destructive-hint tool",
+        "Elicitation"
+      ],
+      "correct": [1],
+      "explanation": "Sampling lets a server stay model-agnostic: it requests a completion from the host's model (under user control) instead of becoming an AI app with its own key. Elicitation asks the user for input; that's a different need.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m1-q6",
+      "type": "single",
+      "prompt": "Which JSON-RPC message shape has no 'id' and expects no response?",
+      "options": [
+        "A request",
+        "A response",
+        "A notification",
+        "An error"
+      ],
+      "correct": [2],
+      "explanation": "Notifications are fire-and-forget (e.g. 'initialized', or 'tools/list_changed'). Requests carry an id and expect a matching response; responses echo that id with a result or error.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m1-q7",
+      "type": "single",
+      "prompt": "You're shipping a local MCP server to run beside a developer's own app on their laptop. Which transport is the natural default?",
+      "options": [
+        "Streamable HTTP, always",
+        "stdio — the host launches it as a subprocess; messages over stdin/stdout, no ports, process isolation",
+        "Raw TCP sockets",
+        "WebSockets"
+      ],
+      "correct": [1],
+      "explanation": "Local and personal → stdio: zero network, zero ports, OS-level isolation. Streamable HTTP is for remote/shared servers where you accept owning auth, TLS, and CORS.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m1-q8",
+      "type": "single",
+      "prompt": "A stdio MCP server connects and then the session immediately corrupts. What's the most likely cause?",
+      "options": [
+        "The protocol version is too new",
+        "The server wrote a log line to stdout, corrupting the JSON-RPC stream that shares that pipe",
+        "The client forgot to send 'initialize'",
+        "The server exposed too many tools"
+      ],
+      "correct": [1],
+      "explanation": "On stdio, stdout carries protocol only. A stray Console.WriteLine (log to stdout instead of stderr) injects garbage into the JSON-RPC stream. Golden rule: logs → stderr, protocol → stdout.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m1-q9",
+      "type": "freetext",
+      "prompt": "Explain the MCP initialize handshake and why it exists — name the messages exchanged and what problem capability negotiation prevents.",
+      "modelAnswer": "The session opens with the client sending an 'initialize' request carrying its protocol version and the capabilities it supports (e.g. sampling, roots). The server responds with its own version and the primitives it offers (tools, resources, prompts, whether it emits list-changed notifications). The client then sends an 'initialized' notification (no id) and normal operation begins. Capability negotiation exists so neither side invokes a method or feature the other never advertised — the same instinct as a TLS handshake. It prevents version/feature mismatches: the client won't call tools/list if the server never advertised a tools capability, and the server won't request sampling if the client can't provide it.",
+      "explanation": "Wanted: initialize request (client caps + version) → server response (server caps + version) → initialized notification → operation; and that negotiation prevents calling unadvertised methods across mismatched versions/features.",
+      "difficulty": 3
+    }
+  ]
+}

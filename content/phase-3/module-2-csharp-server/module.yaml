@@ -1,0 +1,4 @@
+slug: p3-m2-csharp-server
+title: "Building an MCP server in C#"
+description: "Scaffold a server with the official C# SDK, expose C# methods as tools with attributes and DI, add resources and prompts, then test it and plug it back into IChatClient."
+order: 2

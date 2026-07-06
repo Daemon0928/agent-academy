@@ -1,0 +1,139 @@
+{
+  "slug": "p3-m3-quiz",
+  "questions": [
+    {
+      "slug": "p3-m3-q1",
+      "type": "single",
+      "prompt": "How does context engineering differ from prompt engineering?",
+      "options": [
+        "They're the same thing with different names",
+        "Prompt engineering words a single prompt; context engineering curates the entire set of tokens in the window at each step of an agent's run",
+        "Context engineering only applies to RAG",
+        "Prompt engineering is for agents, context engineering is for chatbots"
+      ],
+      "correct": [1],
+      "explanation": "Agents accrete context every loop step — system prompt, tools, history, tool results, retrieved docs. Managing that whole growing pile, turn by turn, is context engineering; prompt engineering is the narrower craft of one prompt's wording.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m3-q2",
+      "type": "single",
+      "prompt": "What is 'context rot'?",
+      "options": [
+        "Tokens physically decaying in storage over time",
+        "As token count grows, the model's ability to reliably use any particular token degrades — the finite attention budget stretched thinner",
+        "A bug where the context window shrinks unexpectedly",
+        "The cost of tokens rising with usage"
+      ],
+      "correct": [1],
+      "explanation": "Attention is pairwise across all tokens, so a bigger window dilutes the budget. Symptoms: lost-in-the-middle, distraction by irrelevant chunks, confusion from stale tool output. The lesson: more context isn't automatically better.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m3-q3",
+      "type": "single",
+      "prompt": "Given context rot, what is the actual goal when assembling an agent's context?",
+      "options": [
+        "Include everything the model could conceivably need, to be safe",
+        "Find the smallest set of high-signal tokens that maximizes the odds of the right outcome",
+        "Fill exactly 50% of the window",
+        "Always use the largest available context window model"
+      ],
+      "correct": [1],
+      "explanation": "Frugality here is about accuracy, not just cost: every added token dilutes the rest. A lean context is a sharp agent — the principle underneath every technique in the module.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m3-q4",
+      "type": "single",
+      "prompt": "What does a 'right-altitude' system prompt avoid?",
+      "options": [
+        "Any use of markdown structure",
+        "Both extremes: brittle hardcoded if-else logic (too low) and vague aspirations that assume unshared context (too high)",
+        "Giving the model any role at all",
+        "Mentioning tools"
+      ],
+      "correct": [1],
+      "explanation": "The target is specific enough to steer firmly, general enough to leave reasoning room: a clear role, a few strong heuristics, the constraints that matter — then stop. An exhaustive rulebook taxes the window every turn.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m3-q5",
+      "type": "single",
+      "prompt": "Why is a bloated tool list a context problem, not just a tool-selection problem?",
+      "options": [
+        "Tools are stored in a slow database",
+        "Every tool description occupies context tokens the model re-reads on every single turn — a standing tax on the window",
+        "Tools can't be bloated; only prompts can",
+        "The host charges per tool"
+      ],
+      "correct": [1],
+      "explanation": "The whole tool list is re-sent each step, so an overloaded toolset both confuses the model's choice and permanently consumes budget. This is why MCP module 1 warned against dumping everything into tools and module 2 pushed compact contracts.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m3-q6",
+      "type": "single",
+      "prompt": "Pre-loading (RAG) vs just-in-time context — what's the honest trade-off?",
+      "options": [
+        "Just-in-time is always superior",
+        "Pre-loading is fast and predictable but risks stuffing the window with what turns out irrelevant; just-in-time keeps the window lean and follows the real problem shape but costs extra tool round-trips",
+        "Pre-loading uses more tools",
+        "There is no trade-off; they're identical"
+      ],
+      "correct": [1],
+      "explanation": "Same fixed-pipeline-vs-agentic tension as Phase 2's query transformation. The mature answer is hybrid: pre-load the stable core, let the agent fetch the long tail just in time, guided by metadata like filenames.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m3-q7",
+      "type": "multi",
+      "prompt": "Which defenses reduce the context damage from verbose tool results? (Select all that apply.)",
+      "options": [
+        "Design tools to return only what the model needs (a slug, a count), not whole domain objects",
+        "Prune spent tool results from the window in place, leaving a short stub (context editing)",
+        "Spawn a sub-agent with its own clean window for a big sub-investigation; return only its condensed summary",
+        "Re-send every full tool result every turn so the model never forgets anything"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Return less at the source, prune what's spent, and isolate sprawling work in sub-agents. Re-sending everything is exactly the self-inflicted context rot these defenses fight.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m3-q8",
+      "type": "single",
+      "prompt": "In compaction, what should survive the summary and what should be discarded?",
+      "options": [
+        "Keep raw tool outputs; discard the plan",
+        "Keep architectural decisions, unresolved problems, the current plan, and critical facts; discard raw tool outputs already acted on and superseded steps",
+        "Keep everything — that's the point of compaction",
+        "Keep only the most recent message"
+      ],
+      "correct": [1],
+      "explanation": "Compaction preserves meaning and drops token bulk. Over-compact and you lose a needed detail; under-compact and you've recreated the bloat. The summary prompt is tuned like any other.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m3-q9",
+      "type": "single",
+      "prompt": "What distinguishes external memory from both compaction and context editing?",
+      "options": [
+        "Memory is faster",
+        "Compaction and editing manage the context you have; memory persists state OUTSIDE the window (e.g. files) so it survives any reset because it never lived in the window",
+        "Memory only works with RAG",
+        "There is no real difference"
+      ],
+      "correct": [1],
+      "explanation": "A NOTES.md the agent writes to survives every compaction that follows. And unlike RAG (retrieving a corpus someone else wrote), memory is state the agent itself authored — same retrieval machinery, opposite direction of writing.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m3-q10",
+      "type": "freetext",
+      "prompt": "A coding agent must work a large codebase for hours — far longer than its context window. Describe how compaction, context editing, and memory compose into one architecture, and name the single principle underneath all three.",
+      "modelAnswer": "The three layer by time-scale. Context editing runs continuously (per turn, cheapest): once a file's contents or a search's hits have been used, prune them from the live window and leave a stub, reclaiming budget without disturbing the thread. Memory holds the durable thread across the whole task: the agent writes decisions, the current plan, and a to-do list to files (e.g. NOTES.md) as it works, so that state lives outside the window and survives any reset. Compaction fires when the window still fills despite editing: summarize the history — keeping decisions, plan, and open problems, dropping raw tool output — and reinitialize from the summary; because the important state is already in memory, the summary can be aggressive without loss. So editing delays compaction, memory makes compaction safe, and compaction handles what the other two can't. The single principle underneath is that the context window is a finite attention budget that must be curated — editing curates per turn, compaction per phase, memory across the whole task.",
+      "explanation": "Wanted: editing = continuous per-turn pruning of spent results; memory = durable state in external files surviving resets; compaction = summarize-and-restart when still full, made safe by memory; and the unifying principle of the finite attention budget curated at three time-scales.",
+      "difficulty": 3
+    }
+  ]
+}

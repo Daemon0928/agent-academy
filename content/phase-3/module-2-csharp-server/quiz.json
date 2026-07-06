@@ -1,0 +1,125 @@
+{
+  "slug": "p3-m2-quiz",
+  "questions": [
+    {
+      "slug": "p3-m2-q1",
+      "type": "single",
+      "prompt": "What does WithToolsFromAssembly() do in a C# MCP server?",
+      "options": [
+        "Downloads tools from a public registry at runtime",
+        "Scans the assembly by reflection for [McpServerToolType] classes and registers their [McpServerTool] methods",
+        "Compiles the tools into a separate DLL",
+        "Generates C# tool stubs from a JSON schema"
+      ],
+      "correct": [1],
+      "explanation": "Reflection at startup means adding a tool is just adding an attributed method — no registry or switch statement to maintain. There's also an explicit WithTools<T>() if you prefer listing them.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m2-q2",
+      "type": "single",
+      "prompt": "Why must a stdio MCP server route its logs to stderr?",
+      "options": [
+        "stderr is faster than stdout",
+        "stdout is the JSON-RPC protocol channel; a log line on stdout corrupts the message stream and kills the connection",
+        "The MCP spec forbids logging entirely",
+        "Hosts only read stderr for tool output"
+      ],
+      "correct": [1],
+      "explanation": "On stdio, stdout carries protocol only. Setting LogToStandardErrorThreshold routes all log levels to stderr (which the host captures for diagnostics), leaving stdout clean for JSON-RPC.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m2-q3",
+      "type": "single",
+      "prompt": "Where does the JSON Schema for an MCP tool's parameters come from in the C# SDK?",
+      "options": [
+        "You write it by hand in a .json file next to the method",
+        "It's generated from the method signature — parameter names, types, and [Description] attributes",
+        "The host infers it from example calls",
+        "It's fetched from the model provider"
+      ],
+      "correct": [1],
+      "explanation": "The SDK reflects over the method signature to build the schema served in tools/list. This is why parameter [Description] attributes matter as much as they did for Phase 1's in-process tools — the model reads them to decide how to call.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m2-q4",
+      "type": "multi",
+      "prompt": "Which parameters can the C# SDK inject into a tool method without exposing them in the tool's public schema? (Select all that apply.)",
+      "options": [
+        "Services from the host DI container (e.g. a DbContext, HttpClient)",
+        "A CancellationToken so the tool can honor host-initiated cancellation",
+        "IMcpServer, so the tool can call back into the host (e.g. request sampling)",
+        "The user's raw password, injected automatically for authentication"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "DI services, CancellationToken, and IMcpServer are injected by the SDK and never appear in the model-facing schema. There is no automatic credential injection — secrets come from config/env, server-side.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m2-q5",
+      "type": "single",
+      "prompt": "A tool hits a bad slug. Why throw a meaningful exception instead of returning null or an empty string?",
+      "options": [
+        "Exceptions are faster",
+        "The SDK marks a thrown error as a tool-result error the model can read and recover from; null/empty gets misread as success and the agent sails past the failure",
+        "The MCP spec bans null return values",
+        "It doesn't matter — both behave identically"
+      ],
+      "correct": [1],
+      "explanation": "A tool that fails silently is worse than one that throws. The agent loop can recover from an error it's told about; a null looks like a successful empty result and derails the model quietly.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m2-q6",
+      "type": "single",
+      "prompt": "You expose the same lesson markdown as both a tool (GetLesson) and a resource (lesson://{slug}). What genuinely differs between them?",
+      "options": [
+        "Resources are faster than tools",
+        "Who initiates: the model decides to call the tool; the host/user deliberately attaches the resource as context",
+        "Tools can be async but resources cannot",
+        "Nothing — it's redundant and you should pick one"
+      ],
+      "correct": [1],
+      "explanation": "Same data, different control axis (module 1): tool = model-controlled, resource = application-controlled. Offering both is legitimate — it lets the model search on its own OR the user attach a known page directly.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m2-q7",
+      "type": "single",
+      "prompt": "How do an MCP client's tools plug into a Phase 1 IChatClient agent loop?",
+      "options": [
+        "You must translate each tool into an OpenAPI spec first",
+        "McpClientTool derives from AIFunction, so ListToolsAsync() results drop straight into ChatOptions.Tools — the model can't tell them from local tools",
+        "You have to re-implement each tool locally in C#",
+        "IChatClient cannot use MCP tools; you need a separate client"
+      ],
+      "correct": [1],
+      "explanation": "This indistinguishability is MCP's whole value: an MCP tool and a local AIFunction look identical to the agent loop. Four lines (McpClientFactory → ListToolsAsync → ChatOptions.Tools) hand your Phase 1 agent the whole MCP ecosystem.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m2-q8",
+      "type": "single",
+      "prompt": "You want the same server tools to run locally today and be shared remotely later. What changes?",
+      "options": [
+        "You rewrite every tool for the network",
+        "Essentially just the transport wire-up: WithStdioServerTransport() → WithHttpTransport() + app.MapMcp(); tool code is unchanged, but you now own auth/TLS/rate limiting",
+        "You must switch languages for HTTP",
+        "HTTP requires deleting all resources and prompts"
+      ],
+      "correct": [1],
+      "explanation": "Transport is a wire-up detail your tool logic doesn't know about — 'same server, different cable.' The real new burden with HTTP is operational: a remote MCP server is a public endpoint you must authenticate and protect.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m2-q9",
+      "type": "freetext",
+      "prompt": "Describe how you'd test a C# MCP server at two levels, and why one level isn't enough — connect it to a testing idea from an earlier phase.",
+      "modelAnswer": "Level 1, unit: MCP tools are ordinary C# methods, so call them directly (ContentTools.GetLesson('p3-m2-l2')) with faked or in-memory dependencies and assert the return value or that a bad slug throws. This is fast and covers the tool's logic but touches none of the protocol. Level 2, integration: connect a real MCP client to the server in-process via McpClientFactory over stdio and drive the wire — call ListToolsAsync() to assert the tool appears in the catalog with the right schema, CallToolAsync() to assert the round-trip result and that errors surface as tool-result errors. Unit alone can't catch a broken attribute, a schema-generation problem, or a transport/handshake regression; integration alone is slower and worse at pinpointing logic bugs. It's the same unit-vs-integration decomposition as Phase 2's retrieval-vs-end-to-end evaluation, and the same WebApplicationFactory round-trip instinct from M2 — cheap fast checks localize failures, the full-path check proves the wire actually works.",
+      "explanation": "Wanted: unit (call methods directly, faked deps) + integration (McpClientFactory ListTools/CallTool over the real protocol), why both (logic bugs vs protocol/schema/handshake bugs), and a link to Phase 2 stage-metrics or M2's WebApplicationFactory tests.",
+      "difficulty": 3
+    }
+  ]
+}

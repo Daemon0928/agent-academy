@@ -1,0 +1,4 @@
+slug: p3-m4-memory
+title: "Memory"
+description: "Persistent, agent-authored memory outside the context window — the memory tool, what to store and how, and the capstone that assembles everything from tokens to long-horizon agents."
+order: 4

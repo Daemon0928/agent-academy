@@ -1,0 +1,4 @@
+slug: p3-m1-mcp
+title: "The Model Context Protocol"
+description: "What MCP is, the M×N integration problem it kills, its three server primitives, and the JSON-RPC lifecycle underneath — the USB-C port for AI tools."
+order: 1

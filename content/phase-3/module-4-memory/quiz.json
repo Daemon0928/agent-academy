@@ -1,0 +1,111 @@
+{
+  "slug": "p3-m4-quiz",
+  "questions": [
+    {
+      "slug": "p3-m4-q1",
+      "type": "single",
+      "prompt": "In its most effective form, what IS agent memory, mechanically?",
+      "options": [
+        "A special neural weight update after each session",
+        "The model reading and writing files (or a store) through tools, where the store persists outside the context window",
+        "A larger context window",
+        "An encrypted vault only the vendor can access"
+      ],
+      "correct": [1],
+      "explanation": "The mechanism is deliberately unglamorous — tools over a persistent store. The power is in WHERE the state lives (outside the window) and WHO writes it (the agent), not exotic storage.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m4-q2",
+      "type": "single",
+      "prompt": "Why does memory survive a context compaction when the message history doesn't?",
+      "options": [
+        "Memory is compressed more efficiently",
+        "Memory lives outside the context window — it was never part of the history the compaction summarized or wiped",
+        "Compaction specifically protects memory tool calls",
+        "Memory is reloaded from the model's training data"
+      ],
+      "correct": [1],
+      "explanation": "The whole point: state persisted to files is untouched by any window reset because it never depended on the window. That's why a NOTES.md pattern makes compaction lossless.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m4-q3",
+      "type": "single",
+      "prompt": "What is the clean distinction between memory and RAG?",
+      "options": [
+        "Memory is faster than RAG",
+        "Authorship and direction: RAG retrieves (read-only) from a corpus someone else wrote; memory is read-write state the agent itself authored as it worked",
+        "RAG uses embeddings and memory never does",
+        "They are the same technique"
+      ],
+      "correct": [1],
+      "explanation": "RAG is the library the agent consults; memory is the agent's own notebook. Same retrieval machinery, opposite direction of writing. Serious systems use both — RAG for the domain, memory for this user/task.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-q4",
+      "type": "multi",
+      "prompt": "Which belong in agent memory? (Select all that apply.)",
+      "options": [
+        "Decisions and their rationale, so they survive compaction",
+        "User/task preferences and stable facts learned along the way",
+        "Current plan, progress, and open/blocked threads",
+        "Every raw tool output the agent ever received, appended forever"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Store the durable and high-signal. An unbounded log of transient tool output rots exactly like an unbounded context window — memory must be curated (update and delete, not just append).",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-q5",
+      "type": "single",
+      "prompt": "What is 'poisoned memory' and why is it especially dangerous?",
+      "options": [
+        "Memory corrupted by a disk error",
+        "Untrusted content reaching the write path, so an attacker plants instructions the agent later reads back as its own — prompt injection with persistence",
+        "Memory that's too large to load",
+        "Memory written in the wrong file format"
+      ],
+      "correct": [1],
+      "explanation": "It's the nastiest injection variant because it persists across sessions. Gate what gets written with the same tool-safety posture as Phase 1 and MCP module 2 — never let untrusted input flow unchecked into durable state.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-q6",
+      "type": "single",
+      "prompt": "How do MCP tools relate to the Phase 1 agent loop in the assembled long-horizon agent?",
+      "options": [
+        "They require a separate, non-IChatClient runtime",
+        "MCP tools become AIFunctions indistinguishable from local tools, dropping straight into the same IChatClient loop",
+        "They replace the agent loop entirely",
+        "They only work over HTTP, never locally"
+      ],
+      "correct": [1],
+      "explanation": "MCP is Phase 1's tool calling with a wire protocol. Once connected, its tools are just AIFunctions in ChatOptions.Tools — the model can't tell them from local ones. That's the composition the whole course builds toward.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-q7",
+      "type": "single",
+      "prompt": "Why can an agent compact 'losslessly' two hours into a long coding task?",
+      "options": [
+        "Because compaction never loses information",
+        "Because the durable state (decisions, plan, open bugs) is already persisted in memory, so an aggressive summary can drop raw tool output without real loss",
+        "Because the context window is infinite by then",
+        "Because it re-reads its training data"
+      ],
+      "correct": [1],
+      "explanation": "The layering makes it safe: editing prunes per turn, memory holds the durable thread, and compaction fires when still needed — safely, because the important state lives outside the window already.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-q8",
+      "type": "freetext",
+      "prompt": "An agent must add a feature to a large codebase and document it — a task far longer than its context window. Walk through how the full course stack (Phase 0 through Phase 3) composes to let it finish coherently, naming at least five layers and what each contributes.",
+      "modelAnswer": "Phase 0 (physics): a lean, right-altitude system prompt spends the finite token budget deliberately; structured output keeps tool calls reliable. Phase 1 (engine): the agent loop with IChatClient drives tool calls. MCP (Phase 3 m1-2): a filesystem and GitHub server connect, their tools becoming AIFunctions indistinguishable from local ones in the loop. Memory (Phase 3 m4): the agent reads a NOTES.md from a prior session to recover where it left off, then persists new decisions as it goes. Context engineering (Phase 3 m3): it loads files just-in-time via grep/open rather than ingesting the repo, prunes spent tool results in place, and compacts when the window fills — safely, because decisions already live in memory. RAG (Phase 2): it grounds the implementation in the OAuth library's retrieved docs, cited not hallucinated, and applies the evaluation instinct by writing and running tests to verify 'does it work?' as a measured question. No single layer does the job; the composition does — that's what building a real agent means.",
+      "explanation": "Wanted: at least five layers with their contribution — Phase 0 token budget/structured output, Phase 1 agent loop, MCP tools as AIFunctions, memory for cross-session/compaction-proof state, context engineering (JIT + pruning + compaction), and RAG + evaluation for grounded, verified work — plus the point that the composition, not any one layer, is what makes it work.",
+      "difficulty": 3
+    }
+  ]
+}

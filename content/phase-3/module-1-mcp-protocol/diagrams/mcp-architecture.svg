@@ -1,0 +1,58 @@
+<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="MCP architecture: a host application runs one client per server, each connecting over stdio or HTTP to an independent tool server">
+  <style>
+    .lbl { font-size: 13px; fill: #d7dae3; }
+    .sub { font-size: 11px; fill: #8b91a3; }
+    .title { font-size: 15px; font-weight: 600; fill: #f4f5f9; }
+    .arrow { stroke: #8b91a3; stroke-width: 1.5; fill: none; marker-end: url(#arrM); }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+    }
+  </style>
+  <defs>
+    <marker id="arrM" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b91a3"/>
+    </marker>
+  </defs>
+
+  <!-- Host boundary -->
+  <rect x="20" y="30" width="300" height="280" rx="10" fill="#4f9cff14" stroke="#4f9cff" stroke-width="1.5"/>
+  <text x="36" y="55" class="title">Host application</text>
+  <text x="36" y="73" class="sub">owns the LLM + the trust boundary</text>
+
+  <rect x="40" y="90" width="120" height="46" rx="8" fill="#b48cff22" stroke="#b48cff"/>
+  <text x="52" y="118" class="lbl">LLM / agent loop</text>
+
+  <!-- clients -->
+  <rect x="40" y="160" width="260" height="40" rx="8" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="52" y="185" class="lbl">Client A</text>
+  <rect x="40" y="212" width="260" height="40" rx="8" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="52" y="237" class="lbl">Client B</text>
+  <rect x="40" y="264" width="260" height="40" rx="8" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="52" y="289" class="lbl">Client C</text>
+  <text x="150" y="150" class="sub">one client per server (1:1 session)</text>
+
+  <!-- servers -->
+  <rect x="560" y="150" width="180" height="46" rx="8" fill="#ffb45c22" stroke="#ffb45c"/>
+  <text x="572" y="170" class="lbl">Filesystem server</text>
+  <text x="572" y="188" class="sub">tools · resources</text>
+
+  <rect x="560" y="205" width="180" height="46" rx="8" fill="#ffb45c22" stroke="#ffb45c"/>
+  <text x="572" y="225" class="lbl">GitHub server</text>
+  <text x="572" y="243" class="sub">tools · prompts</text>
+
+  <rect x="560" y="260" width="180" height="46" rx="8" fill="#ffb45c22" stroke="#ffb45c"/>
+  <text x="572" y="280" class="lbl">Your C# server</text>
+  <text x="572" y="298" class="sub">module 2</text>
+
+  <!-- links -->
+  <path class="arrow" d="M300 180 L560 173"/>
+  <text x="380" y="168" class="sub">stdio (local subprocess)</text>
+  <path class="arrow" d="M300 232 L560 228"/>
+  <text x="380" y="222" class="sub">Streamable HTTP (remote)</text>
+  <path class="arrow" d="M300 284 L560 283"/>
+  <text x="380" y="300" class="sub">stdio</text>
+
+  <text x="20" y="332" class="sub">One protocol, many servers: any MCP host talks to any MCP server — M×N integrations collapse to M+N.</text>
+</svg>

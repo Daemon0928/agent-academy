@@ -1,0 +1,4 @@
+slug: p3-m3-context-eng
+title: "Context engineering"
+description: "Treating the context window as a finite budget: right-altitude prompts, just-in-time retrieval, and the compaction / editing / memory strategies that keep long-horizon agents coherent."
+order: 3

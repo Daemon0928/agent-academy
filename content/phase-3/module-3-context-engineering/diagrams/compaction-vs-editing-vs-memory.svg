@@ -1,0 +1,56 @@
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Three strategies for a filling context window: compaction summarizes and restarts, editing prunes stale content in place, memory persists state to external files">
+  <style>
+    .lbl { font-size: 13px; fill: #d7dae3; }
+    .sub { font-size: 11px; fill: #8b91a3; }
+    .title { font-size: 15px; font-weight: 600; fill: #f4f5f9; }
+    .h { font-size: 13px; font-weight: 600; }
+    @media (prefers-color-scheme: light) {
+      .lbl { fill: #2a2f3a; }
+      .sub { fill: #6b7284; }
+      .title { fill: #10131a; }
+    }
+  </style>
+
+  <text x="20" y="26" class="title">A window near full — three moves</text>
+
+  <!-- Compaction -->
+  <text x="20" y="58" class="h" fill="#4f9cff">1 · Compaction</text>
+  <rect x="20" y="68" width="150" height="70" rx="6" fill="#4f9cff22" stroke="#4f9cff"/>
+  <text x="30" y="86" class="sub">full history</text>
+  <text x="30" y="102" class="sub">turns · tool output</text>
+  <text x="30" y="118" class="sub">decisions · plan</text>
+  <text x="182" y="107" class="lbl">→</text>
+  <rect x="200" y="86" width="90" height="36" rx="6" fill="#4f9cff33" stroke="#4f9cff"/>
+  <text x="210" y="108" class="sub">summary</text>
+  <text x="20" y="158" class="sub">summarize → restart from the note. Keeps meaning, drops token bulk.</text>
+
+  <!-- Editing -->
+  <text x="20" y="196" class="h" fill="#ffb45c">2 · Editing</text>
+  <rect x="20" y="206" width="270" height="34" rx="6" fill="#8b91a31a" stroke="#8b91a3"/>
+  <text x="30" y="227" class="sub">system · plan · </text>
+  <rect x="150" y="210" width="90" height="26" rx="4" fill="#ff6b6b22" stroke="#ff6b6b" stroke-dasharray="4 3"/>
+  <text x="158" y="227" class="sub">spent result</text>
+  <text x="250" y="227" class="sub">· latest</text>
+  <text x="20" y="260" class="sub">prune stale tool output in place, leave a stub. Continuous hygiene.</text>
+
+  <!-- Memory -->
+  <text x="420" y="58" class="h" fill="#7bd88f">3 · Memory</text>
+  <rect x="420" y="68" width="150" height="70" rx="6" fill="#7bd88f14" stroke="#7bd88f"/>
+  <text x="430" y="90" class="sub">context window</text>
+  <text x="430" y="112" class="lbl">agent ⇅</text>
+  <rect x="600" y="74" width="140" height="58" rx="6" fill="#7bd88f22" stroke="#7bd88f"/>
+  <text x="612" y="96" class="lbl">NOTES.md</text>
+  <text x="612" y="114" class="sub">decisions · to-do</text>
+  <text x="612" y="128" class="sub">outside the window</text>
+  <path d="M570 96 L600 96" stroke="#7bd88f" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M600 112 L570 112" stroke="#7bd88f" stroke-width="1.5" marker-end="url(#a)"/>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7bd88f"/></marker></defs>
+  <text x="420" y="160" class="sub">persist state to files, reload on demand.</text>
+  <text x="420" y="176" class="sub">Survives any reset — it never lived in the window.</text>
+
+  <text x="420" y="230" class="sub" font-weight="600" fill="#b48cff">They compose:</text>
+  <text x="420" y="248" class="sub">edit every turn · keep memory as the durable thread ·</text>
+  <text x="420" y="264" class="sub">compact when it still fills — safely, because state is in memory.</text>
+
+  <text x="20" y="304" class="sub">Underneath all three: one finite attention budget, curated per turn, per phase, and across the whole task.</text>
+</svg>
