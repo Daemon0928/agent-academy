@@ -64,20 +64,6 @@ Reach it from the LAN at `http://<server-ip>:5210`. Secrets live in `.env` (giti
 - **Update the app:** `git pull && docker compose up -d --build`
 - **Update only content:** `git pull`, then click **Reload content** as owner (no rebuild — content is bind-mounted read-only).
 - **Logs / stop:** `docker compose logs -f` · `docker compose down`
-
-> First run in Production has rate limiting on and requires `OWNER_PASSWORD` for owner mode; with `AI_PROVIDER=none` the site runs fully minus the tutor and free-text grading.
-
-## Project status
-
-- [x] M0 — Scaffold: solution, client, CI, Docker, health + curriculum stub
-- [x] M1 — Content pipeline (Markdown/frontmatter → SQLite), lesson UI, progress tracking
-- [x] M2 — Quiz engine
-- [x] M3 — AI tutor + AI-graded free-text answers
-- [x] M4 — Full Phase 0–3 content (43 lessons, 141 quiz questions, SVG diagrams)
-- [x] M5 — Owner auth, admin reload, rate limiting, About page, Docker self-host
-
-> _Self-host config (`Dockerfile`, `docker-compose.yml`, `.env.example`) is ready; adding screenshots/GIFs to this README is the remaining polish step._
-
 ---
 
 Built by [Márk Molnár](https://github.com/Daemon0928) with an AI-assisted (agentic) workflow.
