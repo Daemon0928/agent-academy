@@ -1,0 +1,4 @@
+slug: p0-m4-production-feature
+title: "Project: ship a reliable LLM feature"
+description: "Turn the fundamentals into a production-style .NET feature: define a contract and baseline, protect data, handle failure, evaluate model choices, observe behavior and launch behind hard limits."
+order: 4

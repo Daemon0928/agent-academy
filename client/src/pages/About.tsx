@@ -1,64 +1,64 @@
 import { Link } from 'react-router'
 
-/** Recruiter-facing meta page: what this project is and how it's built. */
+const stack = [
+  ['Backend', 'ASP.NET Core minimal APIs, EF Core, SQLite, and a clean Api / Core / Infrastructure split.'],
+  ['AI layer', 'Microsoft.Extensions.AI with provider-independent chat, structured grading, and a streaming lesson tutor.'],
+  ['Frontend', 'React, TypeScript, TanStack Query, responsive course surfaces, and richly rendered technical lessons.'],
+  ['Content', 'Versioned Markdown, YAML, JSON quizzes, and SVG diagrams synchronized into a disposable database.'],
+]
+
 export default function About() {
   return (
-    <div className="markdown about">
-      <h1>About AgentAcademy</h1>
-      <p className="lead">
-        An interactive course on building <strong>AI-agentic software in .NET</strong> — and,
-        at the same time, a working example of exactly that stack. The app teaches the material;
-        the codebase demonstrates the skills.
-      </p>
+    <div className="about-page">
+      <section className="about-hero">
+        <span className="eyebrow">About the academy</span>
+        <h1>The course is the product.<br /><span>The product proves the course.</span></h1>
+        <p>
+          AgentAcademy is an interactive path through the engineering behind dependable AI agents in .NET—and a working example of that architecture.
+        </p>
+        <Link to="/" className="btn primary">Explore the curriculum <span aria-hidden="true">→</span></Link>
+      </section>
 
-      <h2>What it is</h2>
-      <p>
-        Four phases — LLM fundamentals, the agent loop in C#, retrieval-augmented generation, and
-        MCP &amp; context engineering — as lessons, hand-drawn SVG diagrams, and quizzes with
-        immediate feedback. An <strong>AI tutor</strong> is scoped to the lesson you're reading, and
-        free-text quiz answers are <strong>graded by an LLM</strong>. Progress is tracked per browser,
-        with no sign-up.
-      </p>
+      <section className="about-story">
+        <div>
+          <span className="eyebrow">What you’ll learn</span>
+          <h2>From model physics to long-horizon systems.</h2>
+        </div>
+        <div className="about-prose">
+          <p>
+            Four connected phases cover LLM behavior and reliability, the agent loop in C#, retrieval-augmented generation in production, and MCP with secure context and memory design.
+          </p>
+          <p>
+            Lessons pair first-principles explanations with C# examples, design trade-offs, hands-on exercises, architecture diagrams, and immediate-feedback assessments. The AI tutor stays scoped to the lesson you’re reading, while progress is stored per browser—no account required.
+          </p>
+        </div>
+      </section>
 
-      <h2>How it's built</h2>
-      <ul>
-        <li>
-          <strong>Backend:</strong> ASP.NET Core (.NET 10) minimal APIs, split into Api / Core /
-          Infrastructure. EF Core over SQLite; content lives as markdown + JSON in git and is synced
-          into the database on startup, so the DB is disposable and content is diffable.
-        </li>
-        <li>
-          <strong>AI:</strong> the <code>Microsoft.Extensions.AI</code> <code>IChatClient</code>
-          abstraction — Ollama for local dev, a cloud provider for the public demo — behind one
-          interface. Free-text grading uses structured output; the tutor streams over SSE.
-        </li>
-        <li>
-          <strong>Frontend:</strong> React 19 + Vite + TypeScript, TanStack Query, markdown rendering
-          with syntax-highlighted C#. Hand-rolled design system, light and dark themes.
-        </li>
-        <li>
-          <strong>Quality:</strong> xUnit unit + integration tests (WebApplicationFactory against real
-          SQLite), a fake <code>IChatClient</code> for deterministic AI tests, CI on every push, and a
-          multi-stage Docker build that serves the API and the built client from one image.
-        </li>
-        <li>
-          <strong>Demo protection:</strong> per-profile daily AI budgets plus a global rate limiter,
-          so the public demo can't be run up as a bill. The owner has an unmetered mode and can
-          hot-reload content.
-        </li>
-      </ul>
+      <section className="stack-section">
+        <header>
+          <span className="eyebrow">Under the hood</span>
+          <h2>A real full-stack agentic application.</h2>
+          <p>The implementation deliberately demonstrates the same practices taught in the material.</p>
+        </header>
+        <div className="stack-grid">
+          {stack.map(([title, description], index) => (
+            <article key={title}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <h2>Why</h2>
-      <p>
-        The course content is the roadmap I used to move from general .NET work into AI/agentic
-        development; the app is the portfolio piece that proves the stack. Every feature here — the
-        agent-style tutor, the RAG-ready content pipeline, the context-budget discipline in the
-        prompts — is a topic the course itself teaches.
-      </p>
+      <section className="about-principle">
+        <blockquote>“Every feature should teach twice: once in the lesson, and once in the code.”</blockquote>
+        <p>
+          The content pipeline demonstrates retrieval-ready knowledge. The tutor demonstrates scoped context. Structured quiz grading demonstrates reliable model output. Usage budgets and deterministic AI tests demonstrate the operational discipline that separates a portfolio demo from a system you can trust.
+        </p>
+      </section>
 
-      <p className="muted">
-        Built by Márk Molnár. <Link to="/">Back to the curriculum →</Link>
-      </p>
+      <p className="about-signoff">Built by Márk Molnár with an AI-assisted, agentic workflow.</p>
     </div>
   )
 }

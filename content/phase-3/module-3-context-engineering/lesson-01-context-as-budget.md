@@ -41,7 +41,7 @@ Two more places the budget leaks:
 
 ## The reframe
 
-Hold this and the rest of the module follows: **the model's context is a working memory you are actively curating, turn by turn, against a finite attention budget.** Everything left — retrieval (lesson 2), compaction and memory (lesson 3, module 4) — is a technique for keeping that working memory small, fresh, and high-signal as a task runs long. This is also the most transferable idea in the whole course: it's true of Gemini and Ollama and every model yet to ship, because it falls out of how attention works, not any one vendor's quirks.
+Hold this and the rest of the module follows: **the model's context is a working memory you are actively curating, turn by turn, against a finite attention budget.** Everything left — retrieval (lesson 2), compaction and memory (lesson 3, with memory developed fully in module 5) — is a technique for keeping that working memory small, fresh, and high-signal as a task runs long. This is also the most transferable idea in the whole course: it's true of Gemini and Ollama and every model yet to ship, because it falls out of how attention works, not any one vendor's quirks.
 
 ## Try it in code
 

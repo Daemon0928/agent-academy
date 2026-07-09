@@ -1,4 +1,4 @@
 slug: phase-0
 title: "Phase 0 — LLM Fundamentals"
-description: "Tokens, context windows, structured outputs, caching and cost — the ground every agentic system stands on."
+description: "Build an accurate mental model of tokens, context, sampling, structured outputs and cost, then apply it to a production-style .NET feature with explicit contracts, privacy boundaries, evaluation, resilience, observability and budgets."
 order: 0

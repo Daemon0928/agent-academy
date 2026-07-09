@@ -74,8 +74,8 @@ The `IChatClient` and its `ChatOptions.Tools` are exactly Phase 1, module 3. The
 
 ## Shipping: stdio or HTTP, and safely
 
-- **stdio** (the default all module) ships as a console executable users run locally — package it as a `dotnet tool` or a self-contained binary. No network surface; the host's process isolation is your boundary.
-- **HTTP** for a shared/remote server: host it in ASP.NET Core, swap `WithStdioServerTransport()` for `WithHttpTransport()`, and `app.MapMcp()`. Now the same tools serve many clients — and you own **auth, TLS, and rate limiting**, precisely the M5 concerns for AgentAcademy's own API. A remote MCP server is a public endpoint: authenticate it, and never let untrusted tool output flow unfiltered into the model (prompt injection crosses the server boundary — the blast-radius thinking from Phase 1's safety lesson applies doubly).
+- **stdio** (the default throughout this module) ships as a console executable users run locally — package it as a `dotnet tool` or a self-contained binary. No network surface; the host's process isolation is your boundary.
+- **HTTP** for a shared/remote server: host it in ASP.NET Core, swap `WithStdioServerTransport()` for `WithHttpTransport()`, and `app.MapMcp()`. Now the same tools serve many clients — and you own **auth, TLS, and rate limiting**, precisely the concerns of the security module ahead. A remote MCP server is a public endpoint: authenticate it, and never let untrusted tool output flow unfiltered into the model (prompt injection crosses the server boundary — the blast-radius thinking from Phase 1's safety lesson applies doubly).
 
 The safety posture is the same one that's run through the whole course: tools gated by the host, side effects annotated, secrets server-side via config/env (never in the tool code or the repo), and the model never handed more authority than the task needs.
 

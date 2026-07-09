@@ -1,0 +1,4 @@
+slug: p2-m5-production-rag
+title: "Operating RAG in production"
+description: "Carry RAG beyond the demo: keep a changing corpus indexed, enforce authorization inside retrieval, route tables and code intelligently, and run the whole .NET service against measurable SLOs."
+order: 5

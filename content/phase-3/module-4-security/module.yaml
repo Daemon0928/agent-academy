@@ -1,0 +1,4 @@
+slug: p3-m4-security
+title: "MCP security and trust boundaries"
+description: "Securing MCP as a composition of identities, capabilities, and untrusted data: least-privilege authorization, prompt-injection and exfiltration defenses, meaningful approvals, audit trails, and defense in depth across hosts and servers."
+order: 4

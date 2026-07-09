@@ -11,7 +11,7 @@ objectives:
 
 # Persistent memory for agents
 
-Module 3 ended on memory as the escape hatch from a finite window. This module makes it concrete. **Memory** is persistent, agent-authored state that lives *outside* the context window and is pulled back in on demand. It's what lets an agent accumulate knowledge across a long task — or across entirely separate sessions — instead of starting cold every time and forgetting everything the moment the window resets.
+Module 3 introduced memory as the escape hatch from a finite window, and module 4 established the trust boundaries that keep persistent state from becoming a durable attack. This module makes memory concrete. **Memory** is persistent, agent-authored state that lives *outside* the context window and is pulled back in on demand. It's what lets an agent accumulate knowledge across a long task — or across entirely separate sessions — instead of starting cold every time and forgetting everything the moment the window resets.
 
 ## How memory actually works
 

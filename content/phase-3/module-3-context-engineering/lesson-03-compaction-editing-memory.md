@@ -29,7 +29,7 @@ The craft is entirely in **what survives the summary**. Preserve: architectural 
 
 The deepest fix: stop trying to hold everything in context at all. **Memory** persists state to a store *outside* the context window — most simply, files the agent reads and writes — and pulls pieces back in on demand (just-in-time, lesson 2). An agent keeping a `NOTES.md` or a to-do list it updates as it works has a scratchpad that survives *any* amount of compaction, because it never lived in the window in the first place. Persist a fact to memory and it's immune to every reset that follows.
 
-This is the natural bridge to module 4, which is memory in depth. The one-line contrast to hold now: **compaction and editing manage the context you have; memory escapes the context entirely.** And memory differs from Phase 2's RAG in *authorship* — RAG retrieves from a corpus someone else wrote; memory is state the *agent itself* authored and curated as it worked. Same retrieval machinery, opposite direction of writing.
+This is the natural bridge to module 5, which develops memory in depth after module 4 secures the tool and resource boundaries around it. The one-line contrast to hold now: **compaction and editing manage the context you have; memory escapes the context entirely.** And memory differs from Phase 2's RAG in *authorship* — RAG retrieves from a corpus someone else wrote; memory is state the *agent itself* authored and curated as it worked. Same retrieval machinery, opposite direction of writing.
 
 ## They compose — the real architecture
 

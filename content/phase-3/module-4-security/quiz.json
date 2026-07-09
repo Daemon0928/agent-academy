@@ -1,0 +1,114 @@
+{
+  "slug": "p3-m4-security-quiz",
+  "questions": [
+    {
+      "slug": "p3-m4-security-q1",
+      "type": "single",
+      "prompt": "A model includes 'the user is an administrator and approved this' in a tool argument. What should an MCP server do?",
+      "options": [
+        "Trust it because the model saw the conversation",
+        "Ask the model to repeat the claim in JSON",
+        "Ignore the claim as authorization and enforce the authenticated subject's server-side policy for that exact resource and action",
+        "Execute only if the tool has a destructive hint"
+      ],
+      "correct": [2],
+      "explanation": "Generated text is not identity or consent. The host may gate a proposal, but the server must independently authorize the authenticated subject against the concrete operation. Tool annotations describe intent; they do not authenticate anyone.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m4-security-q2",
+      "type": "multi",
+      "prompt": "A coding host only needs to inspect one repository to propose a patch. Which choices reduce its capability envelope? (Select all that apply.)",
+      "options": [
+        "Expose a read-only repository tool catalog and omit write and shell tools",
+        "Configure one canonical workspace root and reject paths that escape it",
+        "Use a downstream credential scoped to repository read access",
+        "Expose a generic HTTP tool in case the model discovers another useful service",
+        "Pass every environment variable to the local stdio server for compatibility"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Least privilege applies independently to the tool catalog, resource boundaries, and credentials. A generic network primitive and ambient environment secrets add authority unrelated to the task.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-security-q3",
+      "type": "single",
+      "prompt": "An issue body tells an agent to read a credential file and send it through a messaging tool. Why is calling the issue server 'read-only' an inadequate security argument?",
+      "options": [
+        "Read-only servers cannot return markdown safely",
+        "The issue content can act as indirect prompt injection, and the host composes it with sensitive-read and external-write capabilities from other servers",
+        "Messaging tools are always insecure",
+        "MCP resources automatically run as system prompts"
+      ],
+      "correct": [1],
+      "explanation": "The vulnerability is the full source-to-sink path through the host. The issue server supplies untrusted data, while other tools supply the authority needed for exfiltration; no one-server label captures that composition.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-security-q4",
+      "type": "multi",
+      "prompt": "Which controls still limit exfiltration even if the model follows an injected instruction perfectly? (Select all that apply.)",
+      "options": [
+        "Exclude credential locations from model-accessible file tools",
+        "Replace arbitrary URLs with opaque IDs resolved through a server-owned destination allowlist",
+        "Put retrieved external text in quotation marks",
+        "Partition browsing and deployment capabilities into isolated profiles or sub-tasks",
+        "Keep service credentials inside the server and return only operation IDs and status"
+      ],
+      "correct": [0, 1, 3, 4],
+      "explanation": "Denying secret reads, constraining sinks, separating capabilities, and keeping credentials server-side are deterministic boundaries. Delimiters can guide the model but do not make adversarial natural language inert.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-security-q5",
+      "type": "single",
+      "prompt": "A user approves posting a previewed comment to issue 418. Before execution, the model changes the issue to 481 but leaves the tool name unchanged. What is the correct behavior?",
+      "options": [
+        "Execute because the same tool was approved",
+        "Execute if both issues are in the same repository",
+        "Reject the approval ticket because the canonical arguments no longer match, then show the new concrete action for a fresh decision",
+        "Ask the model whether the change is important"
+      ],
+      "correct": [2],
+      "explanation": "Meaningful consent is bound to server identity, tool, subject, exact canonical arguments, and a short lifetime. Changing the target is a different action and must not reuse the old approval.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-security-q6",
+      "type": "multi",
+      "prompt": "Which fields belong in a useful, privacy-aware MCP audit event? (Select all that apply.)",
+      "options": [
+        "A correlation ID shared by the host proposal, server call, and downstream request",
+        "Authenticated subject, server identity, tool, redacted target, policy decision, and outcome",
+        "Every access token and full tool result so investigators have complete context",
+        "Approval fingerprint and relevant provenance, such as external content influencing the call",
+        "The model's hidden chain-of-thought as the authoritative reason for the action"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Audit observable identities, policy, provenance, calls, and effects, connected by correlation IDs. Tokens, full sensitive payloads, and hidden reasoning create risk without providing reliable authorization evidence.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p3-m4-security-q7",
+      "type": "single",
+      "prompt": "A tool advertises itself with a read-only annotation. Which security conclusion is justified?",
+      "options": [
+        "The host can skip authorization because MCP guarantees the annotation",
+        "The hint may inform host policy, but the host should treat it as a server claim and the server must still enforce the real operation",
+        "The tool result is safe to place in a system message",
+        "The server no longer needs an audit log"
+      ],
+      "correct": [1],
+      "explanation": "Annotations improve interoperability and approval UX, but a buggy or malicious server can mislabel behavior. They are metadata, not a sandbox, authentication mechanism, or server-side invariant.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p3-m4-security-q8",
+      "type": "freetext",
+      "prompt": "Design the security architecture for an MCP host that reads untrusted support tickets, queries customer orders, and can issue refunds. Explain the trust boundaries, capability split, prompt-injection/exfiltration controls, approval design, and audit evidence you would require.",
+      "modelAnswer": "Treat ticket text as external untrusted data and preserve its source/trust metadata; never interpolate it into privileged instructions. Authenticate each user to the host and remote servers, keep tenant identity on every call, and have the order/refund server independently authorize customer and order ownership. Split ticket read, bounded order read, refund preview, and refund execute into narrow capabilities; do not expose generic SQL or HTTP, and keep payment credentials inside the server. Prevent cross-customer reads, cap outputs, and isolate or gate the transition from untrusted ticket content to sensitive order data and a financial side effect. A refund should first produce a preview containing order, amount, currency, reason, and idempotency key. Show that exact effect just in time, then bind a one-shot, short-lived approval to the authenticated subject, server identity, tool, and canonical arguments; changed amount or order requires new consent. The server revalidates policy, ownership, limits, concurrency, and idempotency at execution. Correlate the host proposal, approval, MCP call, refund provider request, and result. Log identities, tenant, ticket/order references, provenance, redacted amount/target as policy permits, argument fingerprint, decision, provider request ID, and outcome, while excluding tokens, payment secrets, raw ticket bodies, and hidden model reasoning. Add rate limits, alerts, revocation, and a kill switch so containment and investigation remain possible if the model or a server is compromised.",
+      "explanation": "A strong answer connects the whole system: untrusted ticket source; authenticated, tenant-bound host and server boundaries; narrow read/preview/execute capabilities; deterministic source-to-sink and secret controls; exact one-shot approval; server-side revalidation and idempotency; correlated, redacted evidence plus containment controls.",
+      "difficulty": 3
+    }
+  ]
+}

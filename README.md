@@ -2,7 +2,7 @@
 
 An interactive learning platform for **AI agentic development in .NET** — lessons, quizzes, diagrams, progress tracking and an AI tutor.
 
-> Curriculum based on a 7-phase agentic-AI learning roadmap: LLM fundamentals → the agent loop in C# → RAG → MCP & context engineering (v1 covers Phases 0–3).
+> Curriculum based on a 7-phase agentic-AI learning roadmap: LLM fundamentals → reliable agent execution in C# → production RAG → secure MCP, context engineering and memory (v1 covers Phases 0–3).
 
 ## Stack
 
@@ -64,6 +64,7 @@ Reach it from the LAN at `http://<server-ip>:5210`. Secrets live in `.env` (giti
 - **Update the app:** `git pull && docker compose up -d --build`
 - **Update only content:** `git pull`, then click **Reload content** as owner (no rebuild — content is bind-mounted read-only).
 - **Logs / stop:** `docker compose logs -f` · `docker compose down`
+
 ---
 
 Built by [Márk Molnár](https://github.com/Daemon0928) with an AI-assisted (agentic) workflow.

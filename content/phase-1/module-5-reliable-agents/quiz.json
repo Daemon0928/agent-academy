@@ -1,0 +1,105 @@
+{
+  "slug": "p1-m5-quiz",
+  "questions": [
+    {
+      "slug": "p1-m5-q1",
+      "type": "single",
+      "prompt": "Who should make the final authorization decision for a model-requested tool action?",
+      "options": [
+        "The model, after reasoning about whether its own request is safe",
+        "Deterministic application policy using the authenticated actor, normalized resource, and trusted tool metadata",
+        "The tool description, because descriptions are enforced by the provider",
+        "The user message that originally caused the tool call"
+      ],
+      "correct": [1],
+      "explanation": "The model proposes an action; trusted code decides whether the actor may perform it on that resource. Prompt text can steer behavior, but it is not an authorization boundary.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p1-m5-q2",
+      "type": "multi",
+      "prompt": "Which practices make a consequential side-effect tool safer? (Select all that apply.)",
+      "options": [
+        "Split it into preview and commit so approval covers the actual artifact",
+        "Attach a stable idempotency key to the logical operation",
+        "Check a resource version or hash again at execution time",
+        "Let the model label its own call ReadOnly so policy stays flexible"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Preview/commit makes approval meaningful, idempotency deduplicates retries, and execution-time preconditions reject stale approval. Effect metadata must come from trusted registry/policy code, not the model.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m5-q3",
+      "type": "single",
+      "prompt": "A create_issue request times out after the remote service may have committed it. What is the correct interpretation and next step?",
+      "options": [
+        "Nothing happened, so retry with a fresh key",
+        "The operation succeeded, so fabricate a success result",
+        "The outcome is unknown; reconcile using the same idempotency key or external marker before retrying",
+        "Ask the model whether it believes the issue exists"
+      ],
+      "correct": [2],
+      "explanation": "A lost response does not reveal whether the effect committed. Reconciliation plus the original stable key turns uncertainty into a known result without duplication.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m5-q4",
+      "type": "freetext",
+      "prompt": "An agent sends a customer email, loses the HTTP response, and then sends the email again during retry. Describe a hardened design that prevents the duplicate while still allowing recovery.",
+      "modelAnswer": "Treat the timeout as an unknown outcome, not a failed effect. Require a preview and approval for the exact email; assign the approved logical send a stable idempotency key persisted before execution; pass that key to the email service or store it under a unique constraint with the arguments/result; on retry, query by the same key and return the original message ID. If the service cannot deduplicate or reconcile, stop with outcome_unknown for human review rather than blindly sending again. Authorization must still be checked before executing or returning the stored result.",
+      "explanation": "Wanted: unknown-outcome reasoning, stable key persisted before execution, downstream or local deduplication/reconciliation, no blind retry, and continued authorization.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p1-m5-q5",
+      "type": "single",
+      "prompt": "Why does a durable agent keep both a conversation checkpoint and an execution journal?",
+      "options": [
+        "The checkpoint is for local models and the journal is for cloud models",
+        "The checkpoint is a provider-valid message sequence; the journal can safely record in-flight calls and partial results before a complete tool-results message exists",
+        "The journal stores system prompts while the checkpoint stores user prompts",
+        "Two copies are required only because SQLite has no transactions"
+      ],
+      "correct": [1],
+      "explanation": "Intent must be persisted before effects, even while the assistant's tool-call turn is protocol-incomplete. The journal holds that temporary execution state; the checkpoint advances only at a valid conversation boundary.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m5-q6",
+      "type": "multi",
+      "prompt": "A process restarts with three journaled parallel calls: one Completed, one Pending, and one Running with no stored result. Which recovery actions are correct? (Select all that apply.)",
+      "options": [
+        "Keep the Completed result instead of executing that call again",
+        "Execute the Pending call under policy using its existing idempotency key",
+        "Reconcile the Running call because its external outcome is uncertain",
+        "Send the one Completed result to the model immediately and handle the others in later messages"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Recovery preserves completed work, advances pending work, and reconciles uncertain work. The provider still requires all results from the assistant turn in one combined message.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p1-m5-q7",
+      "type": "single",
+      "prompt": "What makes a strong acceptance oracle for the task 'fix the failing test without changing tests'?",
+      "options": [
+        "The final assistant reply contains the phrase 'tests pass'",
+        "The model calls dotnet test at least once",
+        "The suite passes, test files are unchanged, and the diff stays inside the intended scope",
+        "The trace contains fewer than ten spans"
+      ],
+      "correct": [2],
+      "explanation": "Acceptance tests inspect the resulting world. Green tests alone can hide test tampering; deterministic diff and scope checks enforce the complete user outcome.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p1-m5-q8",
+      "type": "freetext",
+      "prompt": "Your agent chose the correct tool, but that tool returned 5,000 noisy results; three turns later the agent edited the wrong file. Explain how traces and a first-divergence taxonomy should guide the fix, and name the acceptance signal that should catch the outcome.",
+      "modelAnswer": "Use the trace to walk backward from the wrong edit and label the first divergence: the search tool's unbounded/noisy result, an execution or tool-contract failure, occurred before the later planning mistake. Fix the owning layer by capping, ranking, filtering, and paginating search results with a useful continuation message rather than adding a vague prompt rule. Re-run the same scenario and the full suite. The acceptance oracle should inspect the Git diff or allowed-path set and fail when files outside the intended scope change; efficiency metrics should also show fewer results/tokens/steps.",
+      "explanation": "Wanted: identify the earliest causal failure, fix the tool/result contract rather than prompt accretion, rerun the eval, and use a deterministic diff-scope oracle (plus optional efficiency evidence).",
+      "difficulty": 3
+    }
+  ]
+}

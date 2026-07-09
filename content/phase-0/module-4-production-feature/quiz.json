@@ -1,0 +1,105 @@
+{
+  "slug": "p0-m4-quiz",
+  "questions": [
+    {
+      "slug": "p0-m4-q1",
+      "type": "single",
+      "prompt": "Why should a team define the application-level output contract before tuning an LLM prompt?",
+      "options": [
+        "The contract makes model output byte-for-byte deterministic",
+        "The contract defines testable success, failure and abstention independently of the chosen model",
+        "The contract removes the need for semantic validation",
+        "The contract guarantees the provider will not retain data"
+      ],
+      "correct": [1],
+      "explanation": "A contract specifies observable behavior and failure semantics before implementation details. It enables tests and fair comparisons between a baseline, prompts and models.",
+      "difficulty": 1
+    },
+    {
+      "slug": "p0-m4-q2",
+      "type": "multi",
+      "prompt": "Which design choices make hallucination or uncertainty operationally visible? (Select all that apply.)",
+      "options": [
+        "Require evidence spans to occur verbatim in the exact original or redacted source used for that decision, and record that provenance",
+        "Treat a model-provided confidence of 0.97 as a calibrated probability without testing it",
+        "Route ambiguous or unclassified cases to human review",
+        "Validate business rules after deserialization"
+      ],
+      "correct": [0, 2, 3],
+      "explanation": "Provenance-aligned evidence checks, semantic validation and an explicit review state create detectable behavior. A confidence number is not calibrated until measured against representative labeled outcomes.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m4-q3",
+      "type": "freetext",
+      "prompt": "A rule-based ticket classifier reaches only 70% accuracy. Explain why it is still valuable before introducing an LLM, and name one production role it may retain afterward.",
+      "modelAnswer": "The rule-based classifier creates a deterministic, fast and cheap baseline, forcing the team to define labels and measure whether an LLM adds real value instead of judging demos by feel. Its errors are reproducible, so it also exposes ambiguous product rules. After launch it can remain as a degraded-mode fallback or handle simple high-confidence cases before model routing.",
+      "explanation": "Expected: a measurable deterministic floor and at least one continuing role such as fallback, simple-case routing or regression comparison.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m4-q4",
+      "type": "single",
+      "prompt": "Which logging approach best fits a privacy-conscious production triage feature?",
+      "options": [
+        "Log every raw prompt and output at Information level for easy debugging",
+        "Log only exceptions, with no model or version metadata",
+        "Log IDs, versions, token counts, latency and outcome; keep any payload sampling in a separately controlled path",
+        "Hash the full prompt and assume the hash makes all surrounding personal data safe to log"
+      ],
+      "correct": [2],
+      "explanation": "Operational metadata supports diagnosis without routinely copying private content into logs. Rare payload inspection needs explicit access, retention and sampling controls.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m4-q5",
+      "type": "multi",
+      "prompt": "A triage call times out and the service considers retrying. Which controls belong in a safe retry policy? (Select all that apply.)",
+      "options": [
+        "An overall deadline that includes every attempt and backoff",
+        "Exponential backoff with jitter and respect for Retry-After",
+        "Unlimited retries as long as each attempt has its own timeout",
+        "A rule that only transient, safe-to-repeat failures are retried"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Retries must be bounded by time and attempts, spread with jitter, and restricted to transient repeatable work. Unlimited retries turn outages into latency and cost incidents.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m4-q6",
+      "type": "single",
+      "prompt": "The model returns valid JSON whose evidence quote does not occur in the redacted input it received. What is the best immediate response?",
+      "options": [
+        "Accept it because native structured output guarantees correctness",
+        "Silently remove the evidence and keep the rest of the decision",
+        "Treat it as a semantic validation failure, allow at most the designed repair path, then degrade visibly",
+        "Retry indefinitely at a higher temperature"
+      ],
+      "correct": [2],
+      "explanation": "Shape validity is not factual validity. The contract should reject invented evidence, use only a bounded repair attempt, and fall back or request review without hiding degradation.",
+      "difficulty": 2
+    },
+    {
+      "slug": "p0-m4-q7",
+      "type": "multi",
+      "prompt": "Which measurements are necessary for an evidence-based model-routing decision? (Select all that apply.)",
+      "options": [
+        "Accuracy and critical-case recall on representative labeled slices",
+        "The provider's general benchmark ranking alone",
+        "End-to-end latency including escalations",
+        "Actual token usage and cost per accepted result"
+      ],
+      "correct": [0, 2, 3],
+      "explanation": "Routing is specific to your task and full execution path. Representative quality, tail latency and real cost matter; a general benchmark cannot substitute for them.",
+      "difficulty": 3
+    },
+    {
+      "slug": "p0-m4-q8",
+      "type": "freetext",
+      "prompt": "A small model handles 80% of tickets cheaply, while a larger model improves urgent-case recall. Describe a safe cascade and name at least three launch controls you would require before enabling it for all users.",
+      "modelAnswer": "Run the small model first for ordinary cases, validate its output, and escalate cases selected by eval-backed risk signals such as security terms, ambiguity or failed validation; validate the larger model too, then use the deterministic baseline or human review if neither result is acceptable. Before full rollout require representative slice eval thresholds, privacy-approved data flow, bounded timeouts/retries, per-request and daily budgets, versioned telemetry and alerts, a gradual rollout, and a tested kill switch/rollback path.",
+      "explanation": "A strong answer describes deterministic or calibrated escalation, validation at both stages, an honest fallback, and at least three concrete controls spanning evaluation, privacy, resilience, budgets, observability or rollback.",
+      "difficulty": 3
+    }
+  ]
+}

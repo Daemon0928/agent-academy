@@ -1,0 +1,4 @@
+slug: p1-m5-reliable-agents
+title: "Reliable agent execution"
+description: "Harden the CLI agent you just built: authorize side effects outside the model, make retries idempotent, recover interrupted runs from durable checkpoints, and use traces plus acceptance tests to improve behavior with evidence."
+order: 5
